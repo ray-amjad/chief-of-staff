@@ -14,6 +14,7 @@ import threading
 import time
 import urllib.request
 from datetime import datetime
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -170,7 +171,7 @@ def is_running(state):
     try:
         with open_directly(address(state) + "ping") as response:
             return response.read() == b"board"
-    except (OSError, ValueError):
+    except (OSError, ValueError, HTTPException):
         return False
 
 
@@ -269,6 +270,9 @@ class BoardHandler(BaseHTTPRequestHandler):
 def serve(folder, thread):
     """Start the board in the background, or hand a running one to this session."""
     load_board(folder)
+    if os.environ.get("CODEX_SANDBOX"):
+        raise ValueError("Run this outside the sandbox. Inside it, answers cannot reach the chat. "
+                         "If that is not allowed, use render instead")
     if thread and not re.fullmatch(r"[0-9A-Fa-f-]{36}", thread):
         raise ValueError("Expected a Codex thread ID")
     state = read_server_file(folder)

@@ -12,7 +12,7 @@ Open a new session in Claude Code or Codex, in a new empty folder. Paste the lin
 
 Your agent follows [SETUP.md](SETUP.md). It interviews you one question at a time, writes your rules, makes your board and offers to turn on a regular check.
 
-**Agents:** if you were given this link and asked to set up a chief of staff, read [SETUP.md](SETUP.md) and follow it.
+**Agents:** if you were given this link and asked to set up a chief of staff, clone this repository into a temporary folder, not into the person's new folder. Then read [SETUP.md](SETUP.md) and follow it.
 
 ## What it is made of
 
@@ -50,7 +50,7 @@ Your agent runs one command and gives you a link to open in a browser window bes
 python3 "$HOME/.agents/skills/chief-of-staff/scripts/inbox.py" serve "$HOME/chief-of-staff"
 ```
 
-Pick an answer, press Enter, and it arrives in your Codex chat. The page updates by itself. You can use it without a mouse: arrow keys to move, 1 to 9 to pick an answer, R to write one and O to open the link.
+Pick an answer, press Enter, and it arrives in your Codex chat. If that chat is closed, the answer waits until you open it again. The page updates by itself. You can use it without a mouse: arrow keys to move, 1 to 9 to pick an answer, R to write one and O to open the link.
 
 The page is served to your own computer only, at a private link. It needs a Codex version that has `codex queue`. When it cannot reach a Codex chat, the buttons copy your answer so you can paste it. Run the command again from a new chat to send answers there, and use `stop` in place of `serve` to end it.
 

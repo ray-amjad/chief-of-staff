@@ -89,7 +89,8 @@ class InboxTests(unittest.TestCase):
         self.assertIn("turn them back on", rules)
 
 
-@unittest.skipIf(os.name == "nt", "the stand-in for Codex is a shell script")
+@unittest.skipIf(os.name == "nt" or os.environ.get("CODEX_SANDBOX_NETWORK_DISABLED"),
+                 "needs a local port, and a shell script that stands in for Codex")
 class LiveBoardTests(unittest.TestCase):
     CHAT = "00000000-0000-4000-8000-000000000001"
     CARD = {"id": "venue", "title": "Pick a room", "options": ["Smaller room", "Larger room"]}
@@ -105,7 +106,8 @@ class LiveBoardTests(unittest.TestCase):
         codex.chmod(0o755)
         self.env = dict(os.environ, SENT=str(self.sent),
                         PATH=f"{codex.parent}{os.pathsep}{os.environ.get('PATH', '')}")
-        self.env.pop("CODEX_THREAD_ID", None)
+        for name in ("CODEX_THREAD_ID", "CODEX_SANDBOX"):
+            self.env.pop(name, None)
         subprocess.run([sys.executable, SCRIPT, "init", self.folder], check=True)
         self.save(self.CARD)
 
@@ -166,6 +168,13 @@ class LiveBoardTests(unittest.TestCase):
         self.assertEqual(409, self.answer(url, card={"id": "venue", "title": "An older card"}))
         self.assertFalse(self.sent.exists())
         self.assertEqual(0o600, (self.folder / ".board-server.json").stat().st_mode & 0o777)
+
+    def test_refuses_the_codex_sandbox(self):
+        self.env["CODEX_SANDBOX"] = "seatbelt"
+        with self.assertRaises(subprocess.CalledProcessError) as caught:
+            self.script("serve", "--thread", self.CHAT)
+        self.assertIn("outside the sandbox", caught.exception.stderr)
+        self.assertFalse((self.folder / ".board-server.json").exists())
 
     def test_failure_is_reported(self):
         url, _ = self.serve()
