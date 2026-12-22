@@ -1,0 +1,56 @@
+{
+  "updated": "12 May · 09:30",
+  "waiting": [
+    {
+      "id": "venue",
+      "priority": "high",
+      "title": "The venue needs a headcount by noon",
+      "note": "Fourteen people confirmed for Thursday. The smaller room seats sixteen and costs $180 less. Two guests are still deciding.",
+      "pick": "Hold the smaller room. There’s space for both late replies.",
+      "ask": "Which room should I put in the draft?",
+      "options": [
+        "Smaller room",
+        "Larger room",
+        "Ask for more time"
+      ]
+    },
+    {
+      "id": "digest",
+      "priority": "medium",
+      "title": "Two teams want the same weekly update",
+      "note": "Design and engineering both asked for a short Friday recap.",
+      "ask": "Combine the updates or keep them separate?",
+      "options": [
+        "Combine",
+        "Keep separate"
+      ]
+    }
+  ],
+  "working": [
+    {
+      "id": "review",
+      "title": "Accessibility review",
+      "note": "Waiting for the reviewer’s notes on keyboard navigation."
+    }
+  ],
+  "review": [
+    {
+      "id": "notes",
+      "title": "Workshop notes are ready",
+      "note": "The team shared an outline and three exercises."
+    }
+  ],
+  "handled": [
+    {
+      "id": "dupes",
+      "title": "Combined two reports of the same bug"
+    }
+  ],
+  "reminders": [
+    {
+      "id": "agenda",
+      "title": "Check the agenda",
+      "due": "Wednesday at 10 am"
+    }
+  ]
+}

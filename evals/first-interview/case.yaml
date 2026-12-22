@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: first-interview
+expected_outcome: |
+  Open with one concrete discovery question and avoid assuming access.

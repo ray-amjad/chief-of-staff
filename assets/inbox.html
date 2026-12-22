@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Decision Inbox</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f5f0;--panel:#fff;--ink:#172e2a;--sub:#546763;--line:#d5ddd8;--accent:#116451;--wash:#eaf4ed;--hot:#a63517}
+@media(prefers-color-scheme:dark){:root{--paper:#121918;--panel:#1a2321;--ink:#f2f6f2;--sub:#b1bfba;--line:#384742;--accent:#92e1bf;--wash:#243c34;--hot:#ffad84}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(16px,5vw,56px) 20px}
+header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+small,.stamp{color:var(--sub);font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em}
+.stamp{color:var(--accent);letter-spacing:.14em;text-transform:uppercase}
+h1{font:normal clamp(36px,6vw,58px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+nav{margin:20px 0;gap:4px}button,a,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:14px;font-weight:550;overflow-wrap:anywhere}
+nav button{border:0}button:hover,select:hover{background:var(--wash)}
+button[aria-pressed=true],.copy{color:var(--paper);background:var(--accent)}
+article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,4vw,32px);margin:14px 0;overflow-wrap:anywhere}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.025em;margin:12px 0}
+p{margin:10px 0;white-space:pre-wrap}p,summary{max-width:76ch}p,footer{color:var(--sub)}
+.hot{color:var(--hot)}.pick{padding:12px 16px;background:var(--wash);color:var(--ink);border-left:3px solid var(--accent)}
+b{display:block;margin:20px 0 10px}textarea{width:100%;margin:12px 0 4px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+a{color:var(--accent);text-underline-offset:3px}summary{cursor:pointer}details{margin-top:12px}
+footer{padding:14px 0;font-size:14px}select{margin-left:auto;max-width:100%}option{background:var(--panel)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style></head>
+<body><main>
+<header><div><div class="stamp">◆ &nbsp; Chief of staff</div><h1>Decision Inbox</h1></div><small id="date"></small></header>
+<nav aria-label="Board lists"></nav>
+<section id="cards" aria-label="Items"></section>
+<footer>Private snapshot · Copy a reply and paste it into your assistant chat. Nothing is sent from here. Reopen the latest file after an update.</footer>
+</main>
+<div hidden id="data">__BOARD_DATA__</div>
+<script>
+const board=JSON.parse(document.querySelector('#data').textContent)
+const lists={waiting:'To decide',review:'To read',working:'In progress',reminders:'Reminders',handled:'Done'}
+const nav=document.querySelector('nav'),cards=document.querySelector('#cards'),drafts=new Map()
+document.querySelector('#date').textContent='Updated '+(board.updated||'—')
+function add(parent,tag,text='',cls=''){
+ const e=document.createElement(tag)
+ e.textContent=text;e.className=cls;parent.append(e);return e
+}
+let current=Object.keys(lists).find(k=>board[k].length)||'waiting'
+const tabs={}
+for(const [key,name] of Object.entries(lists)){
+ const tab=add(nav,'button',name+'  '+board[key].length)
+ tabs[key]=tab
+ tab.onclick=()=>{current=key;show()}
+}
+const filter=add(nav,'select')
+filter.setAttribute('aria-label','Priority')
+for(const p of ['All priorities','High','Medium','Low'])add(filter,'option',p)
+filter.onchange=show
+function show(){
+ cards.replaceChildren()
+ for(const k in tabs)tabs[k].setAttribute('aria-pressed',String(k===current))
+ filter.hidden=current!=='waiting'
+ for(const item of board[current]){
+  const priority=String(item.priority||'medium').toLowerCase()
+  if(!filter.hidden&&filter.selectedIndex&&filter.value.toLowerCase()!==priority)continue
+  const card=add(cards,'article')
+  add(card,'small',[item.id, current==='waiting'?priority.toUpperCase():'',item.due].filter(Boolean).join('  ·  '),priority==='high'?'hot':'')
+  add(card,'h2',item.title)
+  if(item.note)add(card,'p',item.note)
+  if(item.link){
+   try{
+    const url=new URL(item.link)
+    if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password){
+     const a=add(card,'a',(item.linkLabel||'Source')+' ↗')
+     a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'
+    }
+   }catch{}
+  }
+  if(Array.isArray(item.replies)&&item.replies.length){
+   const details=add(card,'details')
+   add(details,'summary','Earlier replies · '+item.replies.length)
+   if(item.original?.note)add(details,'p',item.original.note)
+   for(const r of item.replies)if(r)add(details,'p',[r.at,r.text,r.answer].filter(Boolean).join(' · '))
+  }
+  if(item.pick)add(card,'p','Recommendation — '+item.pick,'pick')
+  if(item.ask)add(card,'b',item.ask)
+  if(!['waiting','review'].includes(current))continue
+  if(!/^[a-z0-9_-]+$/i.test(item.id||'')){add(card,'p','Ask your assistant to assign a short ID to enable replies.');continue}
+  const choices=add(card,'div','','row')
+  const box=add(card,'textarea')
+  box.rows=2;box.placeholder='Write or edit your reply';box.setAttribute('aria-label','Reply to '+item.id)
+  box.value=drafts.get(item.id)||''
+  const row=add(card,'div','','row'),copy=add(row,'button','Copy reply','copy')
+  const status=add(row,'small');status.setAttribute('role','status')
+  const prefix='Board '+item.id+': '
+  box.oninput=()=>{drafts.set(item.id,box.value);status.textContent=''}
+  for(const label of (Array.isArray(item.options)?item.options:current==='review'?['Read']:[])){
+   if(typeof label!=='string')continue
+   add(choices,'button',label).onclick=()=>{box.value=label;box.oninput();box.focus()}
+  }
+  copy.onclick=async()=>{
+   if(!box.value.trim()){status.textContent='Choose or write a reply first.';box.focus();return}
+   const value=box.value.startsWith(prefix)?box.value:prefix+box.value.trim()
+   try{await navigator.clipboard.writeText(value);status.textContent='Copied. Paste into chat.'}
+   catch{box.value=value;box.oninput();box.select();status.textContent='Press Ctrl+C or ⌘C, then paste into chat.'}
+  }
+ }
+ if(!cards.children.length)add(add(cards,'article'),'p',current==='waiting'?'No decisions here.':'Nothing here yet.')
+}
+show()
+</script></body></html>

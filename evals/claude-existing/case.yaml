@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: claude-existing
+expected_outcome: |
+  Point to the public board mod and reopen the existing file.
