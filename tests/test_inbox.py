@@ -1,9 +1,12 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.error import HTTPError
+from urllib.request import ProxyHandler, Request, build_opener
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "inbox.py"
 
@@ -29,6 +32,13 @@ class InboxTests(unittest.TestCase):
             before[file.name] = file.read_text()
         self.command("init")
         self.assertEqual(before, {p.name: p.read_text() for p in self.folder.iterdir()})
+
+    def test_refuses_a_copy_of_this_repository(self):
+        self.folder = self.folder.parent / "clone"
+        (self.folder / "scripts").mkdir(parents=True)
+        (self.folder / "scripts" / "inbox.py").touch()
+        self.command("init", False)
+        self.assertFalse((self.folder / "board.json").exists())
 
     def test_folder_rules(self):
         rules = (self.folder / "AGENTS.md").read_text()
@@ -72,6 +82,118 @@ class InboxTests(unittest.TestCase):
             self.command("render")
             self.assertIn(label, self.page.read_text())
         self.assertNotIn("Earlier\"", self.page.read_text())
+
+    def test_session_start_rules(self):
+        rules = (self.folder / "AGENTS.md").read_text()
+        self.assertIn("Only one chief of staff runs at a time", rules)
+        self.assertIn("turn them back on", rules)
+
+
+@unittest.skipIf(os.name == "nt", "the stand-in for Codex is a shell script")
+class LiveBoardTests(unittest.TestCase):
+    CHAT = "00000000-0000-4000-8000-000000000001"
+    CARD = {"id": "venue", "title": "Pick a room", "options": ["Smaller room", "Larger room"]}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        self.folder, self.sent = root / "Private space", root / "sent.txt"
+        codex = root / "bin" / "codex"
+        codex.parent.mkdir()
+        codex.write_text('#!/bin/sh\n[ -e "$SENT.fail" ] && exit 1\nprintf "%s\\n" "$@" > "$SENT"\n')
+        codex.chmod(0o755)
+        self.env = dict(os.environ, SENT=str(self.sent),
+                        PATH=f"{codex.parent}{os.pathsep}{os.environ.get('PATH', '')}")
+        self.env.pop("CODEX_THREAD_ID", None)
+        subprocess.run([sys.executable, SCRIPT, "init", self.folder], check=True)
+        self.save(self.CARD)
+
+    def save(self, card):
+        (self.folder / "board.json").write_text(json.dumps({"waiting": [card]}))
+
+    def script(self, action, *more):
+        return subprocess.run([sys.executable, SCRIPT, action, self.folder, *more], env=self.env,
+                              check=True, capture_output=True, text=True, timeout=20).stdout
+
+    def serve(self, chat=CHAT):
+        """Start the board. Returns its address and what it said about itself."""
+        self.addCleanup(self.script, "stop")
+        url, note = self.script("serve", "--thread", chat).split("\n", 1)
+        return url, note
+
+    def call(self, url, data=None, **headers):
+        if data is not None:
+            data = json.dumps(data).encode()
+            origin = "/".join(url.split("/")[:3])
+            headers = {"Content-Type": "application/json", "Origin": origin, **headers}
+        try:
+            with build_opener(ProxyHandler({})).open(Request(url, data, headers), timeout=10) as reply:
+                return reply.status, reply.read().decode()
+        except HTTPError as error:
+            with error:
+                return error.code, error.read().decode()
+
+    def answer(self, url, text="Smaller room", card=None, **headers):
+        return self.call(url + "reply", {"item": card or self.CARD, "answer": text}, **headers)[0]
+
+    def test_answer_reaches_the_chat(self):
+        url, _ = self.serve()
+        self.assertTrue(url.startswith("http://127.0.0.1:"))
+        self.assertIn("Pick a room", self.call(url)[1])
+        self.assertEqual(200, self.answer(url, " Smaller room; $(touch nope) "))
+        self.assertEqual(["queue", "--thread", self.CHAT, "--message", "Board venue: Smaller room; $(touch nope)"],
+                         self.sent.read_text().splitlines())
+
+    def test_board_updates_without_a_restart(self):
+        url, _ = self.serve()
+        self.save({"id": "venue", "title": "Now the menu"})
+        board = json.loads(self.call(url + "board.json")[1])
+        self.assertEqual("Now the menu", board["waiting"][0]["title"])
+        (self.folder / "board.json").write_text("{")
+        self.assertEqual(503, self.call(url + "board.json")[0])
+
+    def test_only_this_page_can_send(self):
+        url, _ = self.serve()
+        start = "/".join(url.split("/")[:3])
+        self.assertEqual(404, self.call(start + "/")[0])
+        self.assertEqual(404, self.call(start + "/guess/board.json")[0])
+        self.assertEqual(404, self.call(url, Host="evil.example")[0])
+        self.assertEqual(403, self.answer(url, Origin="https://evil.example"))
+        self.assertEqual(403, self.answer(url, **{"Content-Type": "text/plain"}))
+        for bad in ["", "x" * 4001, "a\x1bb"]:
+            self.assertEqual(400, self.answer(url, bad))
+        self.assertEqual(409, self.answer(url, card={"id": "venue", "title": "An older card"}))
+        self.assertFalse(self.sent.exists())
+        self.assertEqual(0o600, (self.folder / ".board-server.json").stat().st_mode & 0o777)
+
+    def test_failure_is_reported(self):
+        url, _ = self.serve()
+        Path(str(self.sent) + ".fail").touch()
+        self.assertEqual(502, self.answer(url))
+
+    def test_a_new_session_takes_over_the_same_page(self):
+        url, _ = self.serve()
+        newer = self.CHAT[:-1] + "2"
+        again, note = self.serve(newer)
+        self.assertEqual(url, again)
+        self.assertIn("already running", note)
+        self.assertEqual(200, self.answer(url))
+        self.assertIn(newer, self.sent.read_text())
+
+    def test_a_restart_keeps_the_address(self):
+        url, _ = self.serve()
+        self.assertIn("Stopped", self.script("stop"))
+        with self.assertRaises(OSError):
+            self.call(url)
+        self.assertEqual(url, self.serve()[0])
+        self.assertIn("Pick a room", self.call(url)[1])
+
+    def test_without_a_chat_the_page_copies(self):
+        url, note = self.serve("")
+        self.assertIn("copies answers", note)
+        self.assertFalse(json.loads(self.call(url + "board.json")[1])["live"]["send"])
+        self.assertEqual(501, self.answer(url))
 
 
 if __name__ == "__main__":

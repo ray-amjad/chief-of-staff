@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Decision Inbox</title>
 <style>
@@ -27,84 +27,160 @@ b{display:block;margin:20px 0 10px}textarea{width:100%;margin:12px 0 4px;resize:
 a{color:var(--accent);text-underline-offset:3px}summary{cursor:pointer}details{margin-top:12px}
 footer{padding:14px 0;font-size:14px}select{margin-left:auto;max-width:100%}option{background:var(--panel)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+article[aria-current=true]{border-color:var(--accent)}kbd{font:12px ui-monospace,monospace;color:var(--sub);margin-right:8px}button:disabled{opacity:.6;cursor:default}
 </style></head>
 <body><main>
 <header><div><div class="stamp">◆ &nbsp; Chief of staff</div><h1>Decision Inbox</h1></div><small id="date"></small></header>
 <nav aria-label="Board lists"></nav>
 <section id="cards" aria-label="Items"></section>
-<footer>Private snapshot · Copy a reply and paste it into your assistant chat. Nothing is sent from here. Reopen the latest file after an update.</footer>
+<footer><span id="mode"></span><br>Keys: ← → lists · ↑ ↓ cards · 1 to 9 pick an answer · R write a reply · O open the link</footer>
 </main>
 <div hidden id="data">__BOARD_DATA__</div>
 <script>
-const board=JSON.parse(document.querySelector('#data').textContent)
-const lists={waiting:'To decide',review:'To read',working:'In progress',reminders:'Reminders',handled:'Done'}
-const nav=document.querySelector('nav'),cards=document.querySelector('#cards'),drafts=new Map()
-document.querySelector('#date').textContent='Updated '+(board.updated||'—')
+const $=s=>document.querySelector(s)
+let board=JSON.parse($('#data').textContent)
+// Only scripts/inbox.py serve adds this. Without it the page is a saved snapshot.
+const live=board.live
+const lists={waiting:'To decide',review:'To read',working:'In progress',routines:'Routines',reminders:'Reminders',handled:'Done'}
+const nav=$('nav'),cards=$('#cards'),drafts=new Map(),sent=new Map()
+let current=Object.keys(lists).find(k=>board[k].length)||'waiting',selected=0,stopped=false
+const canSend=()=>Boolean(board.live?.send)&&!stopped
 function add(parent,tag,text='',cls=''){
  const e=document.createElement(tag)
  e.textContent=text;e.className=cls;parent.append(e);return e
 }
-let current=Object.keys(lists).find(k=>board[k].length)||'waiting'
 const tabs={}
-for(const [key,name] of Object.entries(lists)){
- const tab=add(nav,'button',name+'  '+board[key].length)
- tabs[key]=tab
- tab.onclick=()=>{current=key;show()}
+for(const key in lists){
+ tabs[key]=add(nav,'button')
+ tabs[key].onclick=()=>openList(key)
 }
 const filter=add(nav,'select')
 filter.setAttribute('aria-label','Priority')
 for(const p of ['All priorities','High','Medium','Low'])add(filter,'option',p)
-filter.onchange=show
+filter.onchange=()=>{selected=0;show()}
+function openList(key){current=key;selected=0;show()}
 function show(){
+ // A live update must not take the reply box away from someone who is typing.
+ const typing=document.activeElement?.dataset?.reply,from=document.activeElement?.selectionStart
  cards.replaceChildren()
- for(const k in tabs)tabs[k].setAttribute('aria-pressed',String(k===current))
+ $('#date').textContent='Updated '+(board.updated||'—')
+ $('#mode').textContent=!live?'Private snapshot. Copy a reply and paste it into your assistant chat. Nothing is sent from here. Reopen the latest file after an update.'
+  :stopped?'The live board has stopped. Ask your assistant to start it again. Until then, answers are copied for you to paste.'
+  :canSend()?'Live board. Pick or write an answer, then press Enter to send it to your chat.'
+  :'Live board. Answers are copied for you to paste into your assistant chat.'
+ for(const k in tabs){
+  tabs[k].textContent=lists[k]+'  '+board[k].length
+  tabs[k].setAttribute('aria-pressed',String(k===current))
+ }
  filter.hidden=current!=='waiting'
  for(const item of board[current]){
   const priority=String(item.priority||'medium').toLowerCase()
   if(!filter.hidden&&filter.selectedIndex&&filter.value.toLowerCase()!==priority)continue
-  const card=add(cards,'article')
-  add(card,'small',[item.id, current==='waiting'?priority.toUpperCase():'',item.due].filter(Boolean).join('  ·  '),priority==='high'?'hot':'')
-  add(card,'h2',item.title)
-  if(item.note)add(card,'p',item.note)
-  if(item.link){
-   try{
-    const url=new URL(item.link)
-    if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password){
-     const a=add(card,'a',(item.linkLabel||'Source')+' ↗')
-     a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'
-    }
-   }catch{}
-  }
-  if(Array.isArray(item.replies)&&item.replies.length){
-   const details=add(card,'details')
-   add(details,'summary','Earlier replies · '+item.replies.length)
-   if(item.original?.note)add(details,'p',item.original.note)
-   for(const r of item.replies)if(r)add(details,'p',[r.at,r.text,r.answer].filter(Boolean).join(' · '))
-  }
-  if(item.pick)add(card,'p','Recommendation — '+item.pick,'pick')
-  if(item.ask)add(card,'b',item.ask)
-  if(!['waiting','review'].includes(current))continue
-  if(!/^[a-z0-9_-]+$/i.test(item.id||'')){add(card,'p','Ask your assistant to assign a short ID to enable replies.');continue}
-  const choices=add(card,'div','','row')
-  const box=add(card,'textarea')
-  box.rows=2;box.placeholder='Write or edit your reply';box.setAttribute('aria-label','Reply to '+item.id)
-  box.value=drafts.get(item.id)||''
-  const row=add(card,'div','','row'),copy=add(row,'button','Copy reply','copy')
-  const status=add(row,'small');status.setAttribute('role','status')
-  const prefix='Board '+item.id+': '
-  box.oninput=()=>{drafts.set(item.id,box.value);status.textContent=''}
-  for(const label of (Array.isArray(item.options)?item.options:current==='review'?['Read']:[])){
-   if(typeof label!=='string')continue
-   add(choices,'button',label).onclick=()=>{box.value=label;box.oninput();box.focus()}
-  }
-  copy.onclick=async()=>{
-   if(!box.value.trim()){status.textContent='Choose or write a reply first.';box.focus();return}
-   const value=box.value.startsWith(prefix)?box.value:prefix+box.value.trim()
-   try{await navigator.clipboard.writeText(value);status.textContent='Copied. Paste into chat.'}
-   catch{box.value=value;box.oninput();box.select();status.textContent='Press Ctrl+C or ⌘C, then paste into chat.'}
-  }
+  drawCard(item,priority)
  }
  if(!cards.children.length)add(add(cards,'article'),'p',current==='waiting'?'No decisions here.':'Nothing here yet.')
+ select(selected)
+ const box=typing&&cards.querySelector('[data-reply="'+CSS.escape(typing)+'"]')
+ if(box){box.focus();box.setSelectionRange(from,from)}
+}
+function drawCard(item,priority){
+ const card=add(cards,'article')
+ add(card,'small',[item.id, current==='waiting'?priority.toUpperCase():'',item.due].filter(Boolean).join('  ·  '),priority==='high'?'hot':'')
+ add(card,'h2',item.title)
+ if(item.note)add(card,'p',item.note)
+ if(item.link){
+  try{
+   const url=new URL(item.link)
+   if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password){
+    const a=add(card,'a',(item.linkLabel||'Source')+' ↗')
+    a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'
+   }
+  }catch{}
+ }
+ if(Array.isArray(item.replies)&&item.replies.length){
+  const details=add(card,'details')
+  add(details,'summary','Earlier replies · '+item.replies.length)
+  if(item.original?.note)add(details,'p',item.original.note)
+  for(const r of item.replies)if(r)add(details,'p',[r.at,r.text,r.answer].filter(Boolean).join(' · '))
+ }
+ if(item.pick)add(card,'p','Recommendation — '+item.pick,'pick')
+ if(item.ask)add(card,'b',item.ask)
+ if(!['waiting','review'].includes(current))return
+ if(!/^[a-z0-9_-]+$/i.test(item.id||'')){add(card,'p','Ask your assistant to assign a short ID to enable replies.');return}
+ if(sent.get(item.id)===JSON.stringify(item)){
+  const row=add(card,'div','','row')
+  add(row,'p','Sent to your chat. This card changes once your assistant has acted.')
+  add(row,'button','Answer again').onclick=()=>{sent.delete(item.id);show()}
+  return
+ }
+ drawReply(card,item)
+}
+function drawReply(card,item){
+ const choices=add(card,'div','','row')
+ const box=add(card,'textarea')
+ box.rows=2;box.dataset.reply=item.id;box.placeholder='Write or edit your reply';box.setAttribute('aria-label','Reply to '+item.id)
+ box.value=drafts.get(item.id)||''
+ const row=add(card,'div','','row'),button=add(row,'button',canSend()?'Send':'Copy reply','copy')
+ const status=add(row,'small');status.setAttribute('role','status')
+ const prefix='Board '+item.id+': '
+ box.oninput=()=>{drafts.set(item.id,box.value);status.textContent=''}
+ const options=(Array.isArray(item.options)?item.options:current==='review'?['Read']:[]).filter(o=>typeof o==='string')
+ options.forEach((label,i)=>{
+  const choice=add(choices,'button')
+  if(i<9)add(choice,'kbd',i+1)
+  choice.append(label);choice.dataset.choice=i+1
+  choice.onclick=()=>{box.value=label;box.oninput();box.focus()}
+ })
+ async function copy(message,before=''){
+  try{await navigator.clipboard.writeText(message);status.textContent=before+'Copied. Paste into chat.'}
+  catch{box.value=message;box.oninput();box.select();status.textContent=before+'Press Ctrl+C or ⌘C, then paste into chat.'}
+ }
+ async function send(answer){
+  button.disabled=true;status.textContent='Sending…'
+  let reply
+  try{reply=await fetch('reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item,answer})})}catch{}
+  button.disabled=false
+  if(reply?.ok){sent.set(item.id,JSON.stringify(item));drafts.delete(item.id);return show()}
+  const problem=reply?await reply.text():'The live board has stopped.'
+  if(reply&&![501,502].includes(reply.status)){status.textContent=problem;return}
+  await copy(prefix+answer,problem+' ')
+ }
+ button.onclick=()=>{
+  let answer=box.value.trim()
+  if(answer.startsWith(prefix))answer=answer.slice(prefix.length).trim()
+  if(!answer){status.textContent='Choose or write a reply first.';box.focus();return}
+  return canSend()?send(answer):copy(prefix+answer)
+ }
+ box.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!e.repeat&&!button.disabled)button.click()}
+ }
+}
+function select(index){
+ selected=Math.max(0,Math.min(index,cards.children.length-1))
+ ;[...cards.children].forEach((c,i)=>c.setAttribute('aria-current',String(i===selected)))
+}
+document.onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ if(['TEXTAREA','SELECT'].includes(e.target.tagName)){if(e.key==='Escape')e.target.blur();return}
+ const keys=Object.keys(lists),step={ArrowLeft:-1,ArrowRight:1}[e.key],move={ArrowUp:-1,ArrowDown:1}[e.key]
+ const card=cards.children[selected]
+ let target
+ if(step)openList(keys[(keys.indexOf(current)+step+keys.length)%keys.length])
+ else if(move){select(selected+move);cards.children[selected].scrollIntoView({block:'nearest'})}
+ else if(/^[1-9]$/.test(e.key))target=card.querySelector('[data-choice="'+e.key+'"]')
+ else if(e.key.toLowerCase()==='o')target=card.querySelector('a')
+ else if(e.key.toLowerCase()==='r')card.querySelector('textarea')?.focus()
+ else return
+ target?.click();e.preventDefault()
 }
 show()
+if(live)setInterval(async()=>{
+ const before=JSON.stringify([board,stopped])
+ try{
+  const reply=await fetch('board.json')
+  if(reply.ok)board=await reply.json()
+  stopped=false
+ }catch{stopped=true}
+ if(JSON.stringify([board,stopped])!==before)show()
+},4000)
 </script></body></html>

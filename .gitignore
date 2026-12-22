@@ -3,6 +3,7 @@ __pycache__/
 .DS_Store
 /board.json
 /decision-inbox.html
+/.board-server.json
 /profile.md
 /delegation.md
 /log.md

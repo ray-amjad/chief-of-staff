@@ -1,18 +1,20 @@
 {
-  "updated": "12 May · 09:30",
+  "updated": "12 May · 10:30",
   "waiting": [
     {
-      "id": "venue",
+      "id": "headline",
       "priority": "high",
-      "title": "The venue needs a headcount by noon",
-      "note": "Fourteen people confirmed for Thursday. The smaller room seats sixteen and costs $180 less. Two guests are still deciding.",
-      "pick": "Hold the smaller room. There’s space for both late replies.",
-      "ask": "Which room should I put in the draft?",
+      "title": "The new sales page needs a headline",
+      "note": "The page is built and tested. The agent wrote two headlines and stopped, because the choice changes what the page promises. The ad for it starts at noon.",
+      "pick": "The first one. It names the result, and it fits on one line on a phone.",
+      "ask": "Which headline should the agent use?",
       "options": [
-        "Smaller room",
-        "Larger room",
-        "Ask for more time"
-      ]
+        "Plan your week in ten minutes",
+        "The calm way to plan a week",
+        "Write two more"
+      ],
+      "link": "https://example.com/sales-page",
+      "linkLabel": "Both versions"
     },
     {
       "id": "digest",
@@ -26,31 +28,41 @@
       ]
     }
   ],
-  "working": [
-    {
-      "id": "review",
-      "title": "Accessibility review",
-      "note": "Waiting for the reviewer’s notes on keyboard navigation."
-    }
-  ],
   "review": [
     {
-      "id": "notes",
-      "title": "Workshop notes are ready",
-      "note": "The team shared an outline and three exercises."
+      "id": "report",
+      "title": "The May report is finished",
+      "note": "Nine pages. The agent checked every number against the spreadsheet.",
+      "link": "https://example.com/report",
+      "linkLabel": "The report"
+    }
+  ],
+  "working": [
+    {
+      "id": "login",
+      "title": "Fixing the login bug",
+      "note": "The agent stopped at 10:05, waiting for a test account. I gave it one at 10:30 and it is moving again. Next look at 11:00."
+    }
+  ],
+  "routines": [
+    {
+      "id": "check",
+      "title": "Regular check",
+      "note": "Every 30 minutes from 9:00 to 18:00, then every hour overnight.",
+      "due": "Next at 11:00"
+    }
+  ],
+  "reminders": [
+    {
+      "id": "agenda",
+      "title": "Check the workshop agenda",
+      "due": "Wednesday at 10 am"
     }
   ],
   "handled": [
     {
       "id": "dupes",
       "title": "Combined two reports of the same bug"
-    }
-  ],
-  "reminders": [
-    {
-      "id": "agenda",
-      "title": "Check the agenda",
-      "due": "Wednesday at 10 am"
     }
   ]
 }
