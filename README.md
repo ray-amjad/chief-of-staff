@@ -52,6 +52,20 @@ ln -s chief-of-staff/skills/realign "$HOME/.agents/skills/realign"
 
 Start a fresh session in your private workspace and use `/realign` in Claude Code or `$realign` in Codex.
 
+## Offload
+
+The optional [offload skill](skills/offload/SKILL.md) picks one recurring task and asks you to demonstrate a judgment call. It turns your example into a private playbook and tests it on a second case without taking action. After installing above, run the matching command once.
+
+```sh
+# Claude Code
+ln -s chief-of-staff/skills/offload "$HOME/.claude/skills/offload"
+
+# Codex
+ln -s chief-of-staff/skills/offload "$HOME/.agents/skills/offload"
+```
+
+Start a fresh session in your private workspace and use `/offload` in Claude Code or `$offload` in Codex.
+
 ## A typical day
 
 1. **Check in.** “What needs me today? Check the projects we agreed on. Flag anything you couldn’t verify.”
