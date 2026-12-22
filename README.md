@@ -38,6 +38,20 @@ For a live terminal sidebar, use the optional [Chief of Staff Board](https://git
 
 Choose the install scope and reopen Claude Code in the folder containing your board. Use `/board` to show the pane. If starting with the mod first, use `/board-setup` and review its suggested prompt. You only need one interview.
 
+## Realign
+
+The optional [realign skill](skills/realign/SKILL.md) reviews recent friction and interviews you one question at a time. After installing above, run the matching command once.
+
+```sh
+# Claude Code
+ln -s chief-of-staff/skills/realign "$HOME/.claude/skills/realign"
+
+# Codex
+ln -s chief-of-staff/skills/realign "$HOME/.agents/skills/realign"
+```
+
+Start a fresh session in your private workspace and use `/realign` in Claude Code or `$realign` in Codex.
+
 ## A typical day
 
 1. **Check in.** “What needs me today? Check the projects we agreed on. Flag anything you couldn’t verify.”
