@@ -30,6 +30,12 @@ class InboxTests(unittest.TestCase):
         self.command("init")
         self.assertEqual(before, {p.name: p.read_text() for p in self.folder.iterdir()})
 
+    def test_folder_rules(self):
+        rules = (self.folder / "AGENTS.md").read_text()
+        self.assertIn("full ownership of this folder", rules)
+        self.assertIn("That covers this folder only", rules)
+        self.assertEqual("@AGENTS.md", (self.folder / "CLAUDE.md").read_text().strip())
+
     def test_empty(self):
         self.command("render")
         self.assertIn('Decision Inbox', self.page.read_text())

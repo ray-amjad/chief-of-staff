@@ -8,7 +8,17 @@ The result is a private working folder with your preferences, delegation rules, 
 
 ![A fictional venue decision in the Codex inbox](docs/decision-inbox.png)
 
-## Install
+## Set it up
+
+Open a new session in Claude Code or Codex, in a new empty folder. Paste the link to this repository and say:
+
+> Can you use this to help me set you up as a chief of staff?
+
+Your agent follows [SETUP.md](SETUP.md). It interviews you, writes your rules, makes the board and offers to turn on a regular check.
+
+**Agents:** if you were given this link and asked to set up a chief of staff, read [SETUP.md](SETUP.md) and follow it.
+
+## Install by hand
 
 Choose your client. These commands use Git and a POSIX shell. The inbox generator uses Python 3.9+ with no external packages.
 
@@ -92,11 +102,11 @@ python3 scripts/inbox.py init "$HOME/Private/chief-of-staff"
 python3 scripts/inbox.py render "$HOME/Private/chief-of-staff"
 ```
 
-Initialization preserves existing files. Rendering replaces the generated HTML only. Keep the whole directory private. The HTML contains board text, reply history and links in plain text. Anyone with the file can read it. Never put passwords, tokens or signed links on the board.
+Initialization preserves existing files. It adds an `AGENTS.md` that gives your agent full ownership of that folder, and of nothing outside it. Rendering replaces the generated HTML only. Keep the whole directory private. The HTML contains board text, reply history and links in plain text. Anyone with the file can read it. Never put passwords, tokens or signed links on the board.
 
 ## What runs
 
-The skill gives your assistant a procedure. It uses only accounts your assistant can access and that you put in scope. It installs no scheduler, plugin or background process. Scheduled checks depend on the host’s scheduling tools and your approval. Ask for the next run time to verify a schedule.
+The skill gives your assistant a procedure. It uses only accounts your assistant can access and that you put in scope. It installs no plugin, schedule or background process unless you say yes. Scheduled checks depend on the host’s scheduling tools. Ask for the next run time to verify a schedule.
 
 ## Tests
 
