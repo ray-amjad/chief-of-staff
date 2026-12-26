@@ -1,6 +1,6 @@
 # Chief of Staff
 
-A chief of staff is a normal agent session with five things added. It looks after your other agents and brings you only the decisions that need you. It works in Claude Code and Codex.
+A chief of staff is a normal agent session with five things added. It looks after your other agents and brings you only the decisions that need you.
 
 ![The Claude desktop app with five numbers on it: the sessions, the regular check, Slack and email, the rules and the board](docs/five-parts.png)
 
@@ -9,6 +9,8 @@ A chief of staff is a normal agent session with five things added. It looks afte
 *The pictures are mock-ups with example data.*
 
 ## Set it up
+
+One setup works in all three: Claude Code in a terminal, the Claude desktop app and Codex. Your agent asks which one you use and sets up the board for it.
 
 Open a new session in Claude Code or Codex, in a new empty folder. Paste the link to this repository and say:
 
