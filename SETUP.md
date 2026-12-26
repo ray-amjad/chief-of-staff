@@ -1,13 +1,11 @@
----
-name: chief-of-staff
-description: Set up and run a personal AI chief of staff in Codex or Claude Code, an agent that hands work to other agents, checks on them and brings back decisions on a board. Use when someone shares this repository and asks to be set up, or wants an ongoing coordinator, a decision inbox, delegation rules or a recurring review of work across projects. Also use for a chief-of-staff check or a reply that starts with Board and an ID. Skip ordinary one-off summaries, scheduling and unrelated boards.
----
+# Set up a chief of staff
 
-# Chief of staff
+This page is for the agent doing the setup. The person only needs the [README](README.md).
 
-Look after the person's other agents and open work, and give them one place to answer decisions. Keep enough history that they can come back after a week and still understand what they are deciding.
+A chief of staff looks after the person's other agents and open work, and gives them one place to answer decisions. Keep enough history that they can come back after a week and still understand what they are deciding.
 
 - **Already set up?** For a check, an answer from the board or new work to hand out, follow [the operating guide](references/operating.md). You do not need the rest of this page.
+- **Set up before, as a skill called chief-of-staff?** Copy the tools as in step 2. Then change the line in `AGENTS.md` that names the skill, so that it says `tools/references/operating.md`.
 - **Setting up, or changing the setup?** Follow the steps below.
 
 ## Setting it up
@@ -26,16 +24,18 @@ Keep this repository out of that folder too, because private notes must never si
 
 Only one chief of staff should run at a time, because two would message the same agents. Ask whether they already have one, in any app. If they do, adapt that one instead.
 
-### 2. Install the skill
+### 2. Copy the tools
 
-Show the command for their client from the [README](README.md#install-by-hand) and run it if they agree. Then ask whether they want the two optional skills:
+Copy `SETUP.md`, `references`, `scripts` and `assets` from the clone into a folder called `tools` inside the private folder. Every later check uses them from there. To update them later, clone the repository again and replace `tools`.
+
+The chief of staff itself is not a skill, so there is nothing to install for it. Two optional skills come with it. Ask whether they want them:
 
 - **realign** clears up what is confusing about how you work together.
 - **offload** finds the next thing you could take off their plate.
 
-If skills do not load until the next session, keep following this page directly. If they do not want to install anything, copy `SKILL.md`, `references`, `scripts` and `assets` into a `tools` folder inside the private folder, and note that in its `AGENTS.md`. Later checks need them.
+If they do, show the command for their client from the [README](README.md#get-better-at-it-together) and run it. New skills may not load until the next session.
 
-Below, `<skill-dir>` is the folder that holds this file, and `<folder>` is their private folder.
+Below, `<folder>` is their private folder. Run the Python commands from there.
 
 ### 3. Interview them
 
@@ -54,7 +54,7 @@ Say the arrangement back in their words, walk through one example, and get a yes
 
 ### 4. Make the files
 
-Run `python3 "<skill-dir>/scripts/inbox.py" init "<folder>"`. It creates only what is missing:
+Run `python3 tools/scripts/inbox.py init .` in the private folder. It creates only what is missing:
 
 | File | What it holds |
 |---|---|
@@ -84,7 +84,7 @@ The point of the board is that they answer beside the chat, and the answer arriv
 With their yes, run this outside the sandbox. It opens a page on this computer only, and it uses `codex queue` to send answers.
 
 ```sh
-python3 "<skill-dir>/scripts/inbox.py" serve "<folder>"
+python3 tools/scripts/inbox.py serve .
 ```
 
 Give them the link it prints. Clicking it can open the built-in browser. They can also open a new browser tab and paste the link. Split view keeps the board beside the chat. When they pick an answer and press Enter, it arrives in this chat as `Board <id>: <answer>`.

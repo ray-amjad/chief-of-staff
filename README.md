@@ -1,8 +1,12 @@
 # Chief of Staff
 
-One agent that looks after your other agents. You tell it what you want done. It starts the work in other sessions, checks on them, gets stuck ones moving again, and brings you only the decisions that need you. It works in Claude Code and Codex.
+A chief of staff is a normal agent session with five things added. It looks after your other agents and brings you only the decisions that need you. It works in Claude Code and Codex.
 
-![A chief of staff above seven agent sessions. It hands out work, drives a stuck session along and brings you in when it needs you](docs/what-it-is.png)
+![The Claude desktop app with five numbers on it: the sessions, the regular check, Slack and email, the rules and the board](docs/five-parts.png)
+
+[1. Other sessions](#1-other-sessions) · [2. Heartbeat](#2-a-heartbeat) · [3. Places it checks](#3-places-it-checks) · [4. Rules](#4-rules) · [5. Board](#5-a-board)
+
+*The pictures are mock-ups with example data.*
 
 ## Set it up
 
@@ -10,62 +14,68 @@ Open a new session in Claude Code or Codex, in a new empty folder. Paste the lin
 
 > Can you use this to help me set you up as a chief of staff?
 
-Your agent follows [SKILL.md](SKILL.md). It interviews you one question at a time, writes your rules, makes your board and offers to turn on a regular check.
+Your agent follows [SETUP.md](SETUP.md). It asks you one question at a time, writes your rules, makes your board and offers to turn on a regular check.
 
-**Agents:** if you were given this link and asked to set up a chief of staff, clone this repository into a temporary folder, not into the person's new folder. Then read [SKILL.md](SKILL.md) and follow it from step 1.
+**Agents:** if you were given this link and asked to set up a chief of staff, clone this repository into a temporary folder, not into the person's new folder. Then read [SETUP.md](SETUP.md) and follow it from step 1.
 
-## What it is made of
+## The five parts
 
-It is a normal agent session with five things added.
+### 1. Other sessions
 
-| Part | What it does | Where it lives |
-|---|---|---|
-| Reach | Talks to your other agents, for example through Slack, Herdr or Rex | `profile.md` |
-| Heartbeat | Wakes itself up to check, less often overnight | Your client's scheduler |
-| Places to check | Slack, email, meetings that just ended, or what you paste in | `profile.md` |
-| Rules | What it may do alone and what needs your yes | `delegation.md` |
-| Board | Every decision waiting for you, also called the decision inbox | `board.json` |
+It starts the work in other sessions and checks on them, through Slack or a terminal workspace such as Herdr or Rex. It does not do the work itself.
 
-All of it sits in one private folder on your computer:
+![Codex. You ask for three things, and the chief of staff starts three sessions](docs/sessions-codex.png)
 
-![The chief of staff folder with AGENTS.md, profile.md, delegation.md, board.json and log.md](docs/folder.png)
+### 2. A heartbeat
 
-Run only one at a time. Two would message the same agents.
+It wakes itself up, and you choose how often. On each check it looks at every open item and pushes whatever is stuck.
 
-### The heartbeat
+**In Codex**
 
-![A heartbeat every 30 minutes. Each check looks for new asks, checks each item, pushes stuck work and updates the board](docs/one-check.png)
+![A regular check in Codex. The report is finished, the login fix was stuck and is moving again, and the sales page needs a headline](docs/check-codex.png)
 
-### The rules
+**In Claude**
 
-![The file delegation.md splits what the chief of staff does alone from what waits for you on the board](docs/boundary.png)
+![The same check in the Claude desktop app](docs/check-claude.png)
 
-## The board
+### 3. Places it checks
 
-The board sits beside your chat. You pick an answer, press Enter, and it goes back to the conversation.
+Slack, email, Discord, meetings that just ended, or only what you paste in. You choose.
 
-![Two ways to see the board. In a terminal it is a mod beside the chat. In the Codex or Claude desktop app it is a page in the built-in browser](docs/two-boards.png)
+### 4. Rules
 
-**In the Codex and Claude desktop apps** it is a page in the built-in browser. Your agent starts it and gives you the link.
+`delegation.md` says what it may do alone and what needs your yes.
 
-<img src="docs/decision-inbox.png" width="480" alt="The board page with one question about a sales page headline, a recommendation, three answers and a Send button">
+![The chief of staff folder in an editor, with delegation.md open](docs/rules.png)
 
-Your answer shows up in the chat as your own message. Codex can do this by itself. Claude needs [board-inbox](mods/board-inbox/README.md), a small Claude Code mod in this repository, and your agent installs it with you during setup.
+### 5. A board
 
-The page updates by itself. You can use it without a mouse: arrow keys to move, 1 to 9 to pick an answer, R to write one and O to open the link. If your chat is busy or closed, the answer waits for it.
+Everything it cannot decide waits here, beside your chat. Pick an answer, press Enter, and it goes back to the chat.
 
-**In Claude Code in a terminal** it is the [Chief of Staff Board](https://github.com/ray-amjad/claude-code-mods/tree/main/plugins/chief-of-staff-board) mod, from my [Claude Code mods](https://github.com/ray-amjad/claude-code-mods).
+**In Codex**
 
-![The board beside a Claude Code chat, with items waiting for an answer](https://raw.githubusercontent.com/ray-amjad/claude-code-mods/main/plugins/chief-of-staff-board/screenshot.png)
+![The board beside a Codex chat. A headline is picked, sent with Enter, and arrives in the chat](docs/board-codex.gif)
 
-[Step 5 of the setup](SKILL.md#5-set-up-the-board) has the commands for each app.
+**In Claude**
 
-## A typical day
+![The board beside a chat in the Claude desktop app, after the answer has arrived](docs/board-claude.png)
 
-1. **Morning.** “Good morning.” Then say everything on your mind. It starts a session for each task and tells you what happened overnight.
-2. **During the day.** Answer what appears on the board.
-3. **Before a break.** “I’m going to lunch. Is there anything urgent that needs me?”
-4. **Evening.** “I’m logging off.” It keeps going within your rules and has the next decisions ready in the morning.
+Claude needs [board-inbox](mods/board-inbox/README.md) for this, a small Claude Code mod in this repository. Your agent installs it with you during setup.
+
+In a terminal, the [Chief of Staff Board](https://github.com/ray-amjad/claude-code-mods/tree/main/plugins/chief-of-staff-board) mod shows the board beside the chat.
+
+## Where it all lives
+
+One private folder on your computer.
+
+| File | What it holds |
+|---|---|
+| `AGENTS.md` | What this folder is for. `CLAUDE.md` points to it |
+| `profile.md` | Your goals, agents, places to check and hours |
+| `delegation.md` | What it does alone and what waits for you |
+| `board.json` | Every decision and task |
+| `log.md` | What happened at each check |
+| `tools` | The guide it follows and the board page, copied from here |
 
 ## Get better at it together
 
@@ -74,38 +84,18 @@ Two optional skills. Run them in the chief of staff session.
 - [**realign**](skills/realign/SKILL.md) interviews you about whatever is causing friction and updates your rules. Use it every few days at first.
 - [**offload**](skills/offload/SKILL.md) finds one recurring task it could take over if you showed it once.
 
-## Install by hand
-
-These commands use Git and a POSIX shell. The board needs Python 3.9 or newer and no other packages.
-
-For Claude Code, start with:
+Your agent offers to install them during setup. To do it yourself in Claude Code:
 
 ```sh
-skills="$HOME/.claude/skills"
+git clone https://github.com/ray-amjad/chief-of-staff.git
+mkdir -p ~/.claude/skills
+cp -R chief-of-staff/skills/* ~/.claude/skills/
 ```
 
-For Codex, start with this instead:
-
-```sh
-skills="$HOME/.agents/skills"
-```
-
-Then, in the same terminal:
-
-```sh
-git clone https://github.com/ray-amjad/chief-of-staff.git "$skills/chief-of-staff"
-
-# Optional
-ln -s chief-of-staff/skills/realign "$skills/realign"
-ln -s chief-of-staff/skills/offload "$skills/offload"
-```
-
-For the board page in Claude, also add the [board-inbox](mods/board-inbox/README.md) mod.
-
-Open a new session in a separate private folder. In Claude Code use `/chief-of-staff`, `/realign` and `/offload`. In Codex use `$chief-of-staff`, `$realign` and `$offload`. See [Claude Code skills](https://code.claude.com/docs/en/skills) and [Codex skills](https://developers.openai.com/codex/skills/).
+For Codex, use `~/.agents/skills` instead of `~/.claude/skills`. Then open a new session and type `/realign` or `/offload` in Claude Code, or `$realign` or `$offload` in Codex.
 
 ## What runs, and what stays private
 
-The skill gives your assistant a procedure. It uses only the accounts your assistant can reach and that you put in scope. It installs no plugin, schedule or background process unless you say yes.
+It uses only the accounts your assistant can reach and that you put in scope. It installs no plugin, schedule or background process unless you say yes.
 
-Your chief of staff has full ownership of its own folder and of nothing outside it. Keep that folder private and away from any copy of this repository. The board holds your notes, replies and links in plain text, so never put passwords, tokens or signed links on it. The board page is served to your own computer only, at a private link.
+Your chief of staff owns its own folder and nothing outside it. Keep that folder private and away from any copy of this repository. The board holds your notes in plain text, so never put passwords or tokens on it. The board page is served to your own computer only, at a private link. It needs Python 3.9 or newer and no other packages.

@@ -86,7 +86,7 @@ class InboxTests(unittest.TestCase):
     def test_session_start_rules(self):
         rules = (self.folder / "AGENTS.md").read_text()
         self.assertIn("Only one chief of staff runs at a time", rules)
-        self.assertIn("turn them back on", rules)
+        self.assertIn("turn the check back on", rules)
 
 
 @unittest.skipIf(os.name == "nt" or os.environ.get("CODEX_SANDBOX_NETWORK_DISABLED"),

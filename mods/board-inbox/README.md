@@ -6,7 +6,7 @@ Codex does not need it. There, the board page uses `codex queue`.
 
 ## Install
 
-Your chief of staff does this with you in [step 5 of the setup](../../SKILL.md#5-set-up-the-board). By hand, in your private folder:
+Your chief of staff does this with you in [step 5 of the setup](../../SETUP.md#5-set-up-the-board). By hand, in your private folder:
 
 ```sh
 claude plugin install board-inbox --marketplace ray-amjad/chief-of-staff --scope local

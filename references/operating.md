@@ -57,7 +57,7 @@ If you change the board often, write yourself a small script that adds, moves an
 
 Answers reach you as a message in the chat, such as `Board venue: Smaller room`. The board page sends it, or the person types it. Treat both the same. Each one covers only the item it names, and one message can hold several answers, each starting with `Board` and its ID.
 
-If `profile.md` says they use the board page, run `serve` at the start of each session. It sends the answers to this chat and says whether they can arrive. In Claude Code they need the `board-inbox` mod.
+If `profile.md` says they use the board page, run `python3 tools/scripts/inbox.py serve .` in the private folder at the start of each session. It sends the answers to this chat and says whether they can arrive. In Claude Code they need the `board-inbox` mod.
 
 Match the ID to the current item. If the ID is unknown, the choice is unclear, or the facts have changed, ask before acting. Check your rules again, especially when an answer could be mistaken for permission to send or spend. In this example the choice authorizes a draft only.
 
