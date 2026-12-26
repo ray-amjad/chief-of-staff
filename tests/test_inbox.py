@@ -76,6 +76,16 @@ class InboxTests(unittest.TestCase):
         self.command("render")
         self.assertNotIn("PRIVATE", self.page.read_text())
 
+    def test_history_keeps_the_original_question(self):
+        item = {"title": "Now", "since": "2027-01-08T09:00:00+00:00", "replies": [{"text": "Why?"}],
+                "original": {"title": "FIRST TITLE", "ask": "FIRST QUESTION", "notes": "PRIVATE"}}
+        self.board.write_text(json.dumps({"waiting": [item]}))
+        self.command("render")
+        output = self.page.read_text()
+        for expected in ("2027-01-08T09:00:00+00:00", "FIRST TITLE", "FIRST QUESTION"):
+            self.assertIn(expected, output)
+        self.assertNotIn("PRIVATE", output)
+
     def test_old_board_and_refresh(self):
         for label in ["Earlier", "Current"]:
             self.board.write_text(json.dumps({"waiting": [], "review": [{"title": label}]}))
@@ -146,6 +156,12 @@ class LiveBoardTests(unittest.TestCase):
         self.assertEqual(200, self.answer(url, " Smaller room; $(touch nope) "))
         self.assertEqual(["queue", "--thread", self.CHAT, "--message", "Board venue: Smaller room; $(touch nope)"],
                          self.sent.read_text().splitlines())
+
+    def test_work_in_progress_takes_answers_and_finished_work_does_not(self):
+        url, _ = self.serve()
+        for key, status in {"working": 200, "reminders": 200, "routines": 409, "handled": 409}.items():
+            (self.folder / "board.json").write_text(json.dumps({"waiting": [], key: [self.CARD]}))
+            self.assertEqual(status, self.answer(url), key)
 
     def test_board_updates_without_a_restart(self):
         url, _ = self.serve()

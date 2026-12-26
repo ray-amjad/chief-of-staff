@@ -107,7 +107,7 @@ def load_board(folder):
 def visible_fields(board):
     """Keep internal workflow fields and extra lists out of the page."""
     result = {"updated": str(board.get("updated", ""))}
-    fields = ("id", "priority", "title", "note", "due", "pick", "ask", "link", "linkLabel")
+    fields = ("id", "priority", "title", "note", "since", "due", "pick", "ask", "link", "linkLabel")
     for key in LISTS:
         result[key] = []
         for item in board[key]:
@@ -120,8 +120,9 @@ def visible_fields(board):
                     for r in item["replies"] if isinstance(r, dict)
                 ]
                 original = item.get("original")
-                if isinstance(original, dict) and isinstance(original.get("note"), str):
-                    row["original"] = {"note": original["note"]}
+                if isinstance(original, dict):
+                    row["original"] = {k: original[k] for k in ("title", "note", "ask")
+                                       if isinstance(original.get(k), str)}
             result[key].append(row)
     return result
 
@@ -282,7 +283,7 @@ class BoardHandler(BaseHTTPRequestHandler):
             board = self.data()
         except (OSError, ValueError):
             return self.answer(503, "The board file cannot be read right now.")
-        if item not in board["waiting"] + board["review"]:
+        if not any(item in board[key] for key in ("waiting", "review", "working", "reminders")):
             return self.answer(409, "This card changed. Read it again before you answer.")
         if not board["live"]["send"]:
             return self.answer(501, "No chat to send to.")
