@@ -68,7 +68,7 @@ function show(){
  $('#date').textContent='Updated '+(board.updated||'not yet')
  $('#mode').textContent=!live?'Private snapshot. Copy a reply and paste it into your assistant chat. Nothing is sent from here. Reopen the latest file after an update.'
   :stopped?'The live board has stopped. Ask your assistant to start it again. Until then, answers are copied for you to paste.'
-  :canSend()&&!board.live.listening?'Live board. Your chat is busy or not listening. Answers are saved and reach it when it listens again.'
+  :canSend()&&!board.live.listening?'Live board. Your chat is not open. Answers are saved and reach it when it is open again.'
   :canSend()?'Live board. Pick or write an answer, then press Enter to send it to your chat.'
   :'Live board. Answers are copied for you to paste into your assistant chat.'
  for(const k in tabs){
@@ -112,7 +112,7 @@ function drawCard(item,priority){
  if(!/^[a-z0-9_-]+$/i.test(item.id||'')){add(card,'p','Ask your assistant to assign a short ID to enable replies.');return}
  if(sent.get(item.id)?.item===JSON.stringify(item)){
   const row=add(card,'div','','row')
-  add(row,'p',sent.get(item.id).saved?'Saved. Your chat gets it when it listens again. If nothing happens, ask it to listen to the board.'
+  add(row,'p',sent.get(item.id).saved?'Saved. Your chat gets it when it is open again. If nothing happens, ask it to serve the board again.'
    :'Sent to your chat. This card changes once your assistant has acted.')
   add(row,'button','Answer again').onclick=()=>{sent.delete(item.id);show()}
   return

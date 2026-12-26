@@ -26,7 +26,7 @@ If you post under the person's name, end the message with a line such as "Sent b
 Use UTF-8 JSON. Keep the lists below, and keep IDs unique across all of them. Use short, stable IDs of letters, numbers, underscores or hyphens. Set `updated` to an ISO time with its offset on every change.
 
 - `waiting` holds decisions the user can make now. Order by priority, then newest. Keep about twelve. Start the title with the concrete issue, and explain it for someone who has forgotten it. Put the best supported choice first in `options`.
-- `review` holds material to read or acknowledge.
+- `review` holds material to read or acknowledge. Never add a bare title. In a few short paragraphs, say what it is and where it came from, what was found or done, and where it stands. Anything they have to do, such as sign in, pay or choose, goes in `waiting`.
 - `working` holds work in progress, its owner, and the next check.
 - `routines` holds what runs by itself, such as the regular check. Say what starts it in the note, and put the next run in `due`.
 - `reminders` holds follow-ups with a date or a trigger. Look at them at every check.
@@ -55,11 +55,11 @@ If you change the board often, write yourself a small script that adds, moves an
 
 ## Answers
 
-Answers reach you in one of three ways: as a message in the chat, through the mod's prompt box, or as the output of the `wait` command when a board page runs beside Claude Code. Treat all three the same. They come from the person, and each one covers only the item it names.
+Answers reach you as a message in the chat, such as `Board venue: Smaller room`. The board page sends it, or the person types it. Treat both the same. Each one covers only the item it names, and one message can hold several answers, each starting with `Board` and its ID.
 
-If `profile.md` says the board uses `wait`, keep one running as a background command. When it ends, act on what it printed and start it again. If it says that another chat gets the answers now, leave it stopped.
+If `profile.md` says they use the board page, run `serve` at the start of each session. It sends the answers to this chat and says whether they can arrive. In Claude Code they need the `board-inbox` mod.
 
-Match `Board venue: Smaller room` to the current item. If the ID is unknown, the choice is unclear, or the facts have changed, ask before acting. Check your rules again, especially when an answer could be mistaken for permission to send or spend. In this example the choice authorizes a draft only.
+Match the ID to the current item. If the ID is unknown, the choice is unclear, or the facts have changed, ask before acting. Check your rules again, especially when an answer could be mistaken for permission to send or spend. In this example the choice authorizes a draft only.
 
 On the first reply, save the original title, note and question under `original`. Append `{"at":"…","text":"…","answer":"…"}` to `replies` and update the note. Move the item to `working` when you act and to `handled` when you have verified the result. For a new decision on the same item, keep the ID and replace the old options.
 

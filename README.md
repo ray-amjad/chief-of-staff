@@ -50,6 +50,8 @@ The board sits beside your chat. You pick an answer, press Enter, and it goes ba
 
 <img src="docs/decision-inbox.png" width="480" alt="The board page with one question about a sales page headline, a recommendation, three answers and a Send button">
 
+Your answer shows up in the chat as your own message. Codex can do this by itself. Claude needs [board-inbox](mods/board-inbox/README.md), a small Claude Code mod in this repository, and your agent installs it with you during setup.
+
 The page updates by itself. You can use it without a mouse: arrow keys to move, 1 to 9 to pick an answer, R to write one and O to open the link. If your chat is busy or closed, the answer waits for it.
 
 **In Claude Code in a terminal** it is the [Chief of Staff Board](https://github.com/ray-amjad/claude-code-mods/tree/main/plugins/chief-of-staff-board) mod, from my [Claude Code mods](https://github.com/ray-amjad/claude-code-mods).
@@ -97,6 +99,8 @@ git clone https://github.com/ray-amjad/chief-of-staff.git "$skills/chief-of-staf
 ln -s chief-of-staff/skills/realign "$skills/realign"
 ln -s chief-of-staff/skills/offload "$skills/offload"
 ```
+
+For the board page in Claude, also add the [board-inbox](mods/board-inbox/README.md) mod.
 
 Open a new session in a separate private folder. In Claude Code use `/chief-of-staff`, `/realign` and `/offload`. In Codex use `$chief-of-staff`, `$realign` and `$offload`. See [Claude Code skills](https://code.claude.com/docs/en/skills) and [Codex skills](https://developers.openai.com/codex/skills/).
 

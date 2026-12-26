@@ -1,6 +1,5 @@
-"""Create a chief of staff folder, serve its board as a live page, wait for an answer, or save a snapshot."""
+"""Create a chief of staff folder, serve its board as a live page, or save a snapshot."""
 import argparse
-import contextlib
 import hmac
 import html
 import json
@@ -21,8 +20,8 @@ from pathlib import Path
 
 LISTS = ("waiting", "review", "working", "routines", "reminders", "handled")
 SERVER_FILE = ".board-server.json"
-ANSWERS = ".board-answers"  # Answers that no Claude chat has read yet, one file each.
-LISTENER = ".board-listener"  # The chat that runs wait. A fresh timestamp means it is listening now.
+ANSWERS = ".board-answers"  # Answers that no Claude chat has yet, one file each.
+LISTENER = ".board-listener"  # The mod in mods/board-inbox keeps rewriting this while its chat is open.
 MAC_CODEX = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
 
 
@@ -71,7 +70,7 @@ That covers this folder only. Everything outside it follows delegation.md. Ask b
 
 ## At the start of every session
 1. Read profile.md, delegation.md, board.json and the end of log.md.
-2. The regular check, the live board and its wait command can stop when a session ends. If profile.md says they were agreed, see whether they are running and turn them back on. Never start a second copy.""",
+2. The regular check can stop when a session ends, and the board page still sends answers to the old chat. If profile.md says they were agreed, turn the check back on if it is not running, and run serve again so that answers come here. Never start a second copy.""",
         "CLAUDE.md": "@AGENTS.md",
     }
     for name, body in files.items():
@@ -161,28 +160,26 @@ def read_server_file(folder):
         return {}
 
 
-def listener(folder):
-    """The Claude chat that asked for the answers last, or an empty string."""
+def has_mod(folder, chat):
+    """Whether the board-inbox mod has ever run in this Claude chat."""
     try:
-        return (folder / LISTENER).read_text(encoding="utf-8")
+        return bool(chat) and (folder / LISTENER).read_text(encoding="utf-8") == chat
     except OSError:
-        return ""
+        return False
 
 
-def is_listening(folder):
+def is_listening(folder, chat):
     try:
-        return time.time() - (folder / LISTENER).stat().st_mtime < 5
+        return has_mod(folder, chat) and time.time() - (folder / LISTENER).stat().st_mtime < 10
     except OSError:
         return False
 
 
 def take_answers(folder):
-    """Print the answers no chat has read yet, oldest first. Returns how many there were."""
-    answers = sorted((folder / ANSWERS).glob("*.txt"))
-    for path in answers:
-        print(path.read_text(encoding="utf-8"), flush=True)
+    """Print the answers no chat has read yet, oldest first."""
+    for path in sorted((folder / ANSWERS).glob("*.txt")):
+        print(path.read_text(encoding="utf-8"))
         path.unlink()
-    return len(answers)
 
 
 def address(state):
@@ -233,11 +230,16 @@ class BoardHandler(BaseHTTPRequestHandler):
         """The Codex chat that gets the answers. Read each time, since a new session can take over."""
         return read_server_file(self.folder).get("thread") or ""
 
+    def claude(self):
+        """The Claude chat that gets the answers, when no Codex chat does."""
+        return read_server_file(self.folder).get("claude") or ""
+
     def data(self):
         if self.thread():
             live = {"send": bool(find_codex()), "listening": True}
         else:
-            live = {"send": bool(listener(self.folder)), "listening": is_listening(self.folder)}
+            chat = self.claude()
+            live = {"send": has_mod(self.folder, chat), "listening": is_listening(self.folder, chat)}
         return dict(visible_fields(load_board(self.folder)), live=live)
 
     def do_GET(self):
@@ -300,8 +302,8 @@ class BoardHandler(BaseHTTPRequestHandler):
         self.answer(200, "Sent")
 
     def save_for_claude(self, message):
-        """Leave the answer where wait finds it. It stays there until a chat reads it."""
-        listening = is_listening(self.folder)
+        """Leave the answer where the board-inbox mod finds it. It stays there until a chat has it."""
+        listening = is_listening(self.folder, self.claude())
         try:
             (self.folder / ANSWERS).mkdir(mode=0o700, exist_ok=True)
             write_file(self.folder / ANSWERS / f"{time.time_ns()}-{secrets.token_hex(2)}.txt", message)
@@ -318,13 +320,14 @@ def serve(folder, thread):
                          "If that is not allowed, use render instead")
     if thread and not re.fullmatch(r"[0-9A-Fa-f-]{36}", thread):
         raise ValueError("Expected a Codex thread ID")
+    claude = "" if thread else os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     state = read_server_file(folder)
     running = bool(state) and is_running(state)
     # Keep the same address after a restart, so an open page carries on working.
-    state = {"port": state.get("port", 0), "token": state.get("token") or secrets.token_hex(8), "thread": thread}
+    state = {"port": state.get("port", 0), "token": state.get("token") or secrets.token_hex(8),
+             "thread": thread, "claude": claude}
+    (folder / LISTENER).unlink(missing_ok=True)  # The mod in this chat has to report again.
     write_file(folder / SERVER_FILE, json.dumps(state))
-    if thread:  # This Codex chat takes over from a Claude chat.
-        (folder / LISTENER).unlink(missing_ok=True)
     if not running:
         subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "serve", str(folder), "--foreground"],
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -340,32 +343,17 @@ def serve(folder, thread):
     if thread and find_codex():
         print("Answers go to this Codex chat: " + thread)
         take_answers(folder)
+    elif claude:
+        deadline = time.monotonic() + 8
+        while not is_listening(folder, claude) and time.monotonic() < deadline:
+            time.sleep(0.5)
+        if is_listening(folder, claude):
+            print("Answers arrive in this Claude chat as the person's own messages.")
+        else:
+            print("The board-inbox mod is not running in this chat, so the page copies answers instead of "
+                  "sending them. Step 5 of SKILL.md shows how to add it.")
     else:
-        print("In Claude Code, run wait as a background command to get answers in this chat.")
-        print("Until a chat does that, the page copies answers instead of sending them.")
-
-
-def wait(folder):
-    """Stay until the person answers on the page, print the answer and end.
-
-    Claude Code tells Claude when a background command ends, so the answer reaches the chat.
-    The newest chat to run this gets the answers.
-    """
-    state = read_server_file(folder)
-    if not (state and is_running(state)):
-        raise ValueError("The board is not running. Start it with serve first")
-    write_file(folder / SERVER_FILE, json.dumps({**state, "thread": ""}))
-    mark, me = folder / LISTENER, secrets.token_hex(8)
-    write_file(mark, me)
-    while listener(folder) == me:
-        if take_answers(folder):
-            with contextlib.suppress(FileNotFoundError):
-                os.utime(mark, (0, 0))  # Not listening again until the next wait.
-            return print("These came from the person, on their board. Act on them, then run wait again.")
-        with contextlib.suppress(FileNotFoundError):  # Another chat may take over at any moment.
-            os.utime(mark)
-        time.sleep(1)
-    print("Another chat gets the answers now. Do not run wait again here.")
+        print("There is no chat to send to, so the page copies answers for the person to paste.")
 
 
 def serve_here(folder):
@@ -389,7 +377,7 @@ def stop(folder):
         print("Stopped the board.")
 
 
-ACTIONS = {"init": initialize, "render": render, "serve": serve, "wait": wait, "stop": stop}
+ACTIONS = {"init": initialize, "render": render, "serve": serve, "stop": stop}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

@@ -71,13 +71,13 @@ Fill in `profile.md` and `delegation.md` from the interview. Ask before changing
 
 ### 5. Set up the board
 
-The point of the board is that they answer beside the chat, and the answer arrives in the chat. Pick the row for their app.
+The point of the board is that they answer beside the chat, and the answer arrives in the chat. Pick the row for their app, and ask which one they use if you cannot tell.
 
 | Where they work | Board | How an answer gets back |
 |---|---|---|
-| Codex, in the ChatGPT desktop app | The board page, in the built-in browser | `serve` sends it to the chat |
-| Claude desktop app, Code tab | The board page, in the Browser pane | `wait` hands it to you |
-| Claude Code in a terminal | The mod, beside the chat | They press Enter in the prompt box |
+| Codex, in the ChatGPT desktop app | The board page, in the built-in browser | `codex queue` sends it to the chat |
+| Claude desktop app, Code tab | The board page, in the Browser pane | The `board-inbox` mod sends it to the chat |
+| Claude Code in a terminal | The `chief-of-staff-board` mod, beside the chat | They press Enter in the prompt box |
 
 #### Codex
 
@@ -93,17 +93,21 @@ Run `serve` again in a new session, so that answers go to the new chat. The link
 
 #### Claude desktop app
 
-1. With their yes, run the same `serve` command.
-2. Open the link in the Browser pane, or give it to them. If the app asks where links should open, they choose the built-in browser. They can also press Cmd+Shift+B, or Ctrl+Shift+B on Windows, and paste the link.
-3. Run this as a **background** command, and keep working:
+The answers need [board-inbox](mods/board-inbox/README.md), a small Claude Code mod from this repository. It puts each answer in this chat as the person's own message. A mod is code that runs with their permissions, so say what it does and offer to show them [the file](mods/board-inbox/hooks/register.ts) first. It needs Claude Code 2.1.292 or newer, which `/status` shows. Plugins do not work in WSL sessions, so there the page copies the answer instead.
 
-```sh
-python3 "<skill-dir>/scripts/inbox.py" wait "<folder>"
-```
+1. With their yes, install it for this folder only:
 
-It stays quiet until they press Enter on the board. Then it prints `Board <id>: <answer>` and ends, which brings you back with the answer. Act on it, then run `wait` again for the next one. Answers given in between are kept and arrive with the next `wait`.
+   ```sh
+   cd "<folder>" && claude plugin install board-inbox --marketplace ray-amjad/chief-of-staff --scope local
+   ```
 
-Claude Code may ask permission each time. Offer to allow this one command for this folder, so that answers are not held up. A new session has to run `wait` again, and the newest chat to run it gets the answers.
+2. Ask them to type `/reload-plugins` in this chat. You cannot do that for them. If it does not load, open a new session in the private folder and carry on from here.
+3. Run the same `serve` command as for Codex. It says whether answers will arrive in this chat.
+4. Open the link in the Browser pane, or give it to them. If the app asks where links should open, they choose the built-in browser. They can also press Cmd+Shift+B, or Ctrl+Shift+B on Windows, and paste the link.
+
+When they pick an answer and press Enter, it arrives as their message, `Board <id>: <answer>`. If you are busy, it arrives when you finish. If they stopped you with Esc, it arrives after they next type something.
+
+In a new session the mod loads by itself. Run `serve` again, so that answers go to the new chat. The link stays the same.
 
 #### Claude Code in a terminal
 
@@ -118,17 +122,27 @@ Offer the [Chief of Staff Board](https://github.com/ray-amjad/claude-code-mods/t
 3. The board opens by itself. `/board` brings it back. It needs a wide terminal, about 110 columns or more.
 4. Skip `/board-setup`. It asks for a second set of rules, and this page has already made them.
 
-**Open** goes to the link on an item. **Answer** starts a reply in the prompt box, so they type the answer and press Enter. The mod shows only the title and note of an item, so put the question and your recommendation in the note. If they would rather have the page, use `serve` and `wait` as above with any browser.
+**Open** goes to the link on an item. **Answer** starts a reply in the prompt box, so they type the answer and press Enter. The mod shows only the title and note of an item, so put the question and your recommendation in the note. If they would rather have the page, follow the Claude desktop app steps and open the link in any browser.
 
 #### Anywhere else
 
-`serve` works in any client. If the client cannot run `wait` in the background, the buttons copy the answer for them to paste. If a page cannot run at all, `render` writes the board to a file after each change, or you can use plain chat. That file is a snapshot and sends nothing.
+`serve` works in any client. Without Codex or the `board-inbox` mod, the buttons copy the answer for them to paste. If a page cannot run at all, `render` writes the board to a file after each change, or you can use plain chat. That file is a snapshot and sends nothing.
 
-The page keeps running after the session, until `stop` or a restart of the computer. Never share the link or open the port to other computers. If the folder is on another machine, they can reach the page through an SSH tunnel.
+The page keeps running after the session, until `stop` or a restart of the computer. Never share the link or open the port to other computers.
+
+#### When the session runs on a server
+
+In a desktop app session over SSH, the folder, the mod and the page are all on the server. Install and run them there, as above. To see the page, they run this in a terminal on their own computer and leave it open. `<port>` is the number in the link.
+
+```sh
+ssh -N -L <port>:127.0.0.1:<port> <server>
+```
+
+Then the link works in the browser beside the chat. You cannot open it for them in an SSH session. If that port is taken on their computer, change the first number, here and in the link.
 
 #### Try it once
 
-Put one real item on the board and have them answer it, so they see the whole loop. Then write in `profile.md` which board they use and, for the Claude desktop app, that it needs `wait`.
+Put one real item on the board and have them answer it, so they see the whole loop. The answer has to show up in this chat. If it does not, fix that before you go on. Then write in `profile.md` which board they use, and that a new session has to run `serve` again if it is the page.
 
 ### 6. Turn on the heartbeat
 

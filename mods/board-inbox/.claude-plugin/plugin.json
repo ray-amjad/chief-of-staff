@@ -1,0 +1,10 @@
+{
+  "name": "board-inbox",
+  "version": "0.1.0",
+  "description": "Puts each answer from the chief of staff board page into the chat as your own message",
+  "author": {
+    "name": "Ray Amjad",
+    "url": "https://github.com/ray-amjad"
+  },
+  "repository": "https://github.com/ray-amjad/chief-of-staff/tree/main/mods/board-inbox"
+}

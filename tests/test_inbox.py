@@ -106,7 +106,7 @@ class LiveBoardTests(unittest.TestCase):
         codex.chmod(0o755)
         self.env = dict(os.environ, SENT=str(self.sent),
                         PATH=f"{codex.parent}{os.pathsep}{os.environ.get('PATH', '')}")
-        for name in ("CODEX_THREAD_ID", "CODEX_SANDBOX"):
+        for name in ("CODEX_THREAD_ID", "CODEX_SANDBOX", "CLAUDE_CODE_SESSION_ID"):
             self.env.pop(name, None)
         subprocess.run([sys.executable, SCRIPT, "init", self.folder], check=True)
         self.save(self.CARD)
