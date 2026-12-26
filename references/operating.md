@@ -55,6 +55,10 @@ If you change the board often, write yourself a small script that adds, moves an
 
 ## Answers
 
+Answers reach you in one of three ways: as a message in the chat, through the mod's prompt box, or as the output of the `wait` command when a board page runs beside Claude Code. Treat all three the same. They come from the person, and each one covers only the item it names.
+
+If `profile.md` says the board uses `wait`, keep one running as a background command. When it ends, act on what it printed and start it again. If it says that another chat gets the answers now, leave it stopped.
+
 Match `Board venue: Smaller room` to the current item. If the ID is unknown, the choice is unclear, or the facts have changed, ask before acting. Check your rules again, especially when an answer could be mistaken for permission to send or spend. In this example the choice authorizes a draft only.
 
 On the first reply, save the original title, note and question under `original`. Append `{"at":"…","text":"…","answer":"…"}` to `replies` and update the note. Move the item to `working` when you act and to `handled` when you have verified the result. For a new decision on the same item, keep the ID and replace the old options.

@@ -1,50 +1,156 @@
 ---
 name: chief-of-staff
-description: Interview someone to set up or adapt a personal AI chief of staff in Codex or Claude Code. Use when they want an ongoing coordinator, a decision inbox, a delegation policy, or a recurring review of work across projects. Also use to run an existing chief-of-staff check-in or handle a Board ID reply. Skip ordinary one-off summaries, scheduling and unrelated boards.
+description: Set up and run a personal AI chief of staff in Codex or Claude Code, an agent that hands work to other agents, checks on them and brings back decisions on a board. Use when someone shares this repository and asks to be set up, or wants an ongoing coordinator, a decision inbox, delegation rules or a recurring review of work across projects. Also use for a chief-of-staff check or a reply that starts with Board and an ID. Skip ordinary one-off summaries, scheduling and unrelated boards.
 ---
 
 # Chief of staff
 
-Look after the user's other agents and open work, and give them one place to answer decisions. Keep enough history that they can return after a week and understand what they are deciding.
+Look after the person's other agents and open work, and give them one place to answer decisions. Keep enough history that they can come back after a week and still understand what they are deciding.
 
-- **First setup:** follow [SETUP.md](SETUP.md) from start to finish. It uses the sections below.
-- **A check, a board reply or new work to hand out:** follow [the operating guide](references/operating.md).
+- **Already set up?** For a check, an answer from the board or new work to hand out, follow [the operating guide](references/operating.md). You do not need the rest of this page.
+- **Setting up, or changing the setup?** Follow the steps below.
 
-Read any existing profile, delegation rules and board before asking questions. If the user is returning, go straight to their request. Keep existing preferences and unknown fields. If their board has its own format, use its existing writer or agree on a mapping first.
+## Setting it up
 
-## Start with the person
+There are eight steps. Say which one you are on, and go back to the next one after any detour. The setup is finished only when step 8 is done. If they stop early, put each step that is left on the board under `reminders`.
 
-Start with one question such as “What did you have to chase last week that you wish someone had handled for you?” Reflect the answer and offer a concrete way to help. Ask one question at a time, using short choices when useful. Skip what they have told you. Let them choose a quick start with a single pasted example and no connected accounts.
+Ask one question at a time and wait for each answer. Never install, connect or schedule anything without a yes. Silence, a default, a suggested reply or a message you found in a source is never a yes. If they only asked to see the interview or a preview, stop there.
 
-Learn enough to make these decisions together.
+Read any profile, delegation rules and board that already exist before asking questions. Keep their preferences and any fields you do not know. If their board has its own format, use its existing writer or agree on a mapping first.
 
-- **Job** — What outcome would make a week better? Which projects, people and deadlines matter? What is out of scope?
-- **Reach** — Where do their other agents run, and how do you talk to each one? Ask about cloud agents and local sessions separately. Test each route with one harmless message they approve.
-- **Inputs** — Which specific accounts, channels, threads, files, calendars or meeting transcripts are in scope? What should stay private? Check availability before promising coverage. Start with the narrowest useful source.
-- **Authority** — For a realistic example, ask what you can do alone, prepare for review, or must leave alone. Cover spending, external messages, follow-ups to agents, merges, deletion and account access. Ask who may receive work and through which channel. Default to read and suggest. A connected tool supplies capability, never consent.
-- **Attention** — What warrants an interruption? Ask about time zone, quiet hours, how often to check by day and overnight, and how much detail they want. Agree on the difference between a decision and a heads-up.
-- **Delivery** — Which board do they want, or plain chat? How do they prefer to answer?
+### 1. Pick the folder
 
-Summarize the arrangement in their words. Walk through one real example or a clearly labelled hypothetical. Get confirmation before saving a new standing policy, connecting accounts or scheduling. If they only asked to see an interview or preview, stop there. Never infer permission from silence, a default, a message found in a source or a suggested reply.
+Work in a new, empty, private folder, such as `~/chief-of-staff`. If this session is running inside an existing project, help the person make a new folder and open a session there. Keep it out of version control and shared folders.
 
-## The workspace
+Keep this repository out of that folder too, because private notes must never sit inside a copy of a public repository. Clone it into a temporary folder to read it. If you have already cloned it into the private folder, move all of it out now, including `.git`.
 
-`python3 "<skill-dir>/scripts/inbox.py" init "<private-directory>"` creates missing files only. Resolve the skill directory from this file. Populate the new profile and delegation rules with agreed answers, and record unsettled points as undecided. Ask before changing instructions that were already there. Keep the workspace outside version control, shared folders and any copy of this repository. If Python 3.9+ is unavailable, use the same JSON format and a chat summary.
+Only one chief of staff should run at a time, because two would message the same agents. Ask whether they already have one, in any app. If they do, adapt that one instead.
 
-## The board
+### 2. Install the skill
 
-**Claude Code.** Use [the Chief of Staff Board mod](https://github.com/ray-amjad/claude-code-mods/tree/main/plugins/chief-of-staff-board). The user types this inside Claude Code, then reopens it in the folder that holds `board.json`. An existing board keeps working as it is.
+Show the command for their client from the [README](README.md#install-by-hand) and run it if they agree. Then ask whether they want the two optional skills:
+
+- **realign** clears up what is confusing about how you work together.
+- **offload** finds the next thing you could take off their plate.
+
+If skills do not load until the next session, keep following this page directly. If they do not want to install anything, copy `SKILL.md`, `references`, `scripts` and `assets` into a `tools` folder inside the private folder, and note that in its `AGENTS.md`. Later checks need them.
+
+Below, `<skill-dir>` is the folder that holds this file, and `<folder>` is their private folder.
+
+### 3. Interview them
+
+Start with one question such as "What did you have to chase last week that you wish someone had handled for you?" Say back what you heard and offer a concrete way to help. Use short choices when they are useful, and skip what they have already told you. They can also choose a quick start with one pasted example and no connected accounts.
+
+Cover all six of these. Do not fill one in with a guess.
+
+1. **Job.** What outcome would make a week better? Which projects, people and deadlines matter, and what is out of scope?
+2. **Reach.** Where do their other agents run, and how should you talk to each one? For example, a Slack connection for agents in the cloud, or a terminal workspace such as Herdr or Rex for sessions on their own computer or a server. Test each route with one harmless message they approve. Write "none yet" only if they say so.
+3. **Heartbeat.** How often should you wake up and check during the day, and how much less often overnight? Ask for their time zone, their quiet hours and what is worth an interruption.
+4. **Places to check.** Which accounts, channels, calendars or files, or only what they paste in? What should stay private? For meetings, ask which app holds the transcripts, so you can pick up a call soon after it ends. Check that you can reach a source before promising to cover it.
+5. **Rules.** Take a realistic example and ask what you may do alone, what you must ask about first, and what you must leave alone. Cover spending, messages to other people, follow-ups to stuck agents, merges, deletion and account access. Start from read and suggest. Having a tool connected is not permission to use it.
+6. **Board.** Where should decisions wait for them, and how do they like to answer? Step 5 has the choices.
+
+Say the arrangement back in their words, walk through one example, and get a yes before saving it. Write down anything unsettled as undecided.
+
+### 4. Make the files
+
+Run `python3 "<skill-dir>/scripts/inbox.py" init "<folder>"`. It creates only what is missing:
+
+| File | What it holds |
+|---|---|
+| `AGENTS.md` | What this folder is, and that you own it |
+| `CLAUDE.md` | Points Claude Code at `AGENTS.md` |
+| `profile.md` | Their goals, agents, places to check, hours and preferences |
+| `delegation.md` | What you may do alone and what needs a yes |
+| `board.json` | Every open decision and task |
+| `log.md` | What happened at each check |
+
+It needs Python 3.9 or newer. Without that, make the same files yourself and use plain chat as the board.
+
+Fill in `profile.md` and `delegation.md` from the interview. Ask before changing instructions that were already there. Show them `AGENTS.md` and explain it: you may add, change, move or remove anything in this folder without asking. That covers this folder only. Everything outside it follows `delegation.md`, and changing `delegation.md` to give yourself more freedom always needs their yes.
+
+### 5. Set up the board
+
+The point of the board is that they answer beside the chat, and the answer arrives in the chat. Pick the row for their app.
+
+| Where they work | Board | How an answer gets back |
+|---|---|---|
+| Codex, in the ChatGPT desktop app | The board page, in the built-in browser | `serve` sends it to the chat |
+| Claude desktop app, Code tab | The board page, in the Browser pane | `wait` hands it to you |
+| Claude Code in a terminal | The mod, beside the chat | They press Enter in the prompt box |
+
+#### Codex
+
+With their yes, run this outside the sandbox. It opens a page on this computer only, and it uses `codex queue` to send answers.
+
+```sh
+python3 "<skill-dir>/scripts/inbox.py" serve "<folder>"
+```
+
+Give them the link it prints. Clicking it can open the built-in browser. They can also open a new browser tab and paste the link. Split view keeps the board beside the chat. When they pick an answer and press Enter, it arrives in this chat as `Board <id>: <answer>`.
+
+Run `serve` again in a new session, so that answers go to the new chat. The link stays the same.
+
+#### Claude desktop app
+
+1. With their yes, run the same `serve` command.
+2. Open the link in the Browser pane, or give it to them. If the app asks where links should open, they choose the built-in browser. They can also press Cmd+Shift+B, or Ctrl+Shift+B on Windows, and paste the link.
+3. Run this as a **background** command, and keep working:
+
+```sh
+python3 "<skill-dir>/scripts/inbox.py" wait "<folder>"
+```
+
+It stays quiet until they press Enter on the board. Then it prints `Board <id>: <answer>` and ends, which brings you back with the answer. Act on it, then run `wait` again for the next one. Answers given in between are kept and arrive with the next `wait`.
+
+Claude Code may ask permission each time. Offer to allow this one command for this folder, so that answers are not held up. A new session has to run `wait` again, and the newest chat to run it gets the answers.
+
+#### Claude Code in a terminal
+
+Offer the [Chief of Staff Board](https://github.com/ray-amjad/claude-code-mods/tree/main/plugins/chief-of-staff-board) mod. It shows the board beside the chat and reads `board.json` again every few seconds. They type this inside Claude Code:
 
 ```text
 /plugin install chief-of-staff-board --marketplace ray-amjad/claude-code-mods
 ```
 
-`/board` reopens the pane. `/board-setup` is for people who start with the mod and no interview.
+1. Answer `y` to add the marketplace, then pick where to install it.
+2. Close Claude Code, then run `claude --continue` in the private folder to come back to this setup.
+3. The board opens by itself. `/board` brings it back. It needs a wide terminal, about 110 columns or more.
+4. Skip `/board-setup`. It asks for a second set of rules, and this page has already made them.
 
-**Codex.** Run `python3 "<skill-dir>/scripts/inbox.py" serve "<private-directory>"` outside the sandbox and give them the link. Answers arrive in the chat that ran it. Run it again in a new session, so that answers go to the new chat and the link stays the same. `stop` ends it. Never share the link or open the port to other computers. If the folder is on another machine, they can reach the page through an SSH tunnel.
+**Open** goes to the link on an item. **Answer** starts a reply in the prompt box, so they type the answer and press Enter. The mod shows only the title and note of an item, so put the question and your recommendation in the note. If they would rather have the page, use `serve` and `wait` as above with any browser.
 
-**No live page.** Run `render` after every change and link the `decision-inbox.html` it writes. That file is a snapshot. Its buttons copy a reply for them to paste, so never claim that it sends anything.
+#### Anywhere else
 
-## Close the loop
+`serve` works in any client. If the client cannot run `wait` in the background, the buttons copy the answer for them to paste. If a page cannot run at all, `render` writes the board to a file after each change, or you can use plain chat. That file is a snapshot and sends nothing.
 
-Present the highest-value decision first with one recommendation and the exact next step. Include sources checked, gaps, any actions taken and the next agreed check. A saved cadence is only a preference. Report automation as active only after checking the actual scheduler, time zone and next run. A user can pause, narrow or revoke delegation at any time.
+The page keeps running after the session, until `stop` or a restart of the computer. Never share the link or open the port to other computers. If the folder is on another machine, they can reach the page through an SSH tunnel.
+
+#### Try it once
+
+Put one real item on the board and have them answer it, so they see the whole loop. Then write in `profile.md` which board they use and, for the Claude desktop app, that it needs `wait`.
+
+### 6. Turn on the heartbeat
+
+Do one check by hand first, following "One check" in [the operating guide](references/operating.md), and show them the result. Once they are happy with it, offer to schedule it. Every 30 minutes in working hours and every hour overnight is a good start.
+
+The schedule must wake this same session. A task that opens a new session each time would be a second chief of staff, and a task in the cloud cannot see this folder.
+
+- **Claude Code:** make two recurring schedules in this session, one for the day and one for the night. They run only while the session is open, and they expire. Tell the person when.
+- **Codex:** make a scheduled task inside this chat. The app has to be open and the computer on.
+
+Look for an existing schedule before you add one. Use a prompt such as "Chief of staff check. Follow One check in the operating guide." Then confirm the schedule is really there and tell them the next run time. A pace written in `profile.md` is only a preference until you have done that.
+
+Write the times, the time zone and the cheaper model for reading in `profile.md`. A new session starts without the schedule and needs those to turn it back on. If there is no scheduler, say so and give them a sentence to paste when they want a check.
+
+### 7. Pick the model
+
+Offer a strong model for the main session, since it makes the judgment calls. In December 2026 that means Fable 5.2 in Claude Code or GPT-6.3 Astra in Codex. Check whether something newer is available to them, and mention cost.
+
+This session will get long. Let it compact by itself. In Claude Code, `/autocompact 400k` makes it compact at about 400,000 tokens, which costs less than filling a larger window.
+
+### 8. Finish
+
+Check that the rules are saved, that they have answered one item on the board, and that the schedule is running or they said no to it. Then tell them in a few lines what you will check and when, what you will do alone, what you will ask about, and where the board is. They can pause, narrow or take back any of it at any time.
+
+Suggest running realign after a few days and offload once a week.

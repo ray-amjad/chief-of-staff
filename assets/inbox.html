@@ -27,6 +27,8 @@ b{display:block;margin:20px 0 10px}textarea{width:100%;margin:12px 0 4px;resize:
 a{color:var(--accent);text-underline-offset:3px}summary{cursor:pointer}details{margin-top:12px}
 footer{padding:14px 0;font-size:14px}select{margin-left:auto;max-width:100%}option{background:var(--panel)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* Beside a chat the page is narrow, so give the room to the cards. */
+@media(max-width:640px){main{padding:12px 14px}header{padding-bottom:8px;flex-wrap:nowrap}.stamp{display:none}h1{font-size:24px;letter-spacing:-.02em;margin:0;white-space:nowrap}nav{margin:10px 0;gap:2px}nav button,select{padding:5px 8px;font-size:13px}article{padding:14px 16px;margin:10px 0}h2{font-size:19px;margin:8px 0}b{margin:14px 0 8px}}
 article[aria-current=true]{border-color:var(--accent)}kbd{font:12px ui-monospace,monospace;color:var(--sub);margin-right:8px}button:disabled{opacity:.6;cursor:default}
 </style></head>
 <body><main>
@@ -63,9 +65,10 @@ function show(){
  // A live update must not take the reply box away from someone who is typing.
  const typing=document.activeElement?.dataset?.reply,from=document.activeElement?.selectionStart
  cards.replaceChildren()
- $('#date').textContent='Updated '+(board.updated||'—')
+ $('#date').textContent='Updated '+(board.updated||'not yet')
  $('#mode').textContent=!live?'Private snapshot. Copy a reply and paste it into your assistant chat. Nothing is sent from here. Reopen the latest file after an update.'
   :stopped?'The live board has stopped. Ask your assistant to start it again. Until then, answers are copied for you to paste.'
+  :canSend()&&!board.live.listening?'Live board. Your chat is busy or not listening. Answers are saved and reach it when it listens again.'
   :canSend()?'Live board. Pick or write an answer, then press Enter to send it to your chat.'
   :'Live board. Answers are copied for you to paste into your assistant chat.'
  for(const k in tabs){
@@ -103,13 +106,14 @@ function drawCard(item,priority){
   if(item.original?.note)add(details,'p',item.original.note)
   for(const r of item.replies)if(r)add(details,'p',[r.at,r.text,r.answer].filter(Boolean).join(' · '))
  }
- if(item.pick)add(card,'p','Recommendation — '+item.pick,'pick')
+ if(item.pick)add(card,'p','Recommendation: '+item.pick,'pick')
  if(item.ask)add(card,'b',item.ask)
  if(!['waiting','review'].includes(current))return
  if(!/^[a-z0-9_-]+$/i.test(item.id||'')){add(card,'p','Ask your assistant to assign a short ID to enable replies.');return}
- if(sent.get(item.id)===JSON.stringify(item)){
+ if(sent.get(item.id)?.item===JSON.stringify(item)){
   const row=add(card,'div','','row')
-  add(row,'p','Sent to your chat. This card changes once your assistant has acted.')
+  add(row,'p',sent.get(item.id).saved?'Saved. Your chat gets it when it listens again. If nothing happens, ask it to listen to the board.'
+   :'Sent to your chat. This card changes once your assistant has acted.')
   add(row,'button','Answer again').onclick=()=>{sent.delete(item.id);show()}
   return
  }
@@ -140,7 +144,7 @@ function drawReply(card,item){
   let reply
   try{reply=await fetch('reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item,answer})})}catch{}
   button.disabled=false
-  if(reply?.ok){sent.set(item.id,JSON.stringify(item));drafts.delete(item.id);return show()}
+  if(reply?.ok){sent.set(item.id,{item:JSON.stringify(item),saved:reply.status===202});drafts.delete(item.id);return show()}
   const problem=reply?await reply.text():'The live board has stopped.'
   if(reply&&![501,502].includes(reply.status)){status.textContent=problem;return}
   await copy(prefix+answer,problem+' ')
