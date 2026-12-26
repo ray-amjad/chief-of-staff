@@ -23,7 +23,7 @@ If you post under the person's name, end the message with a line such as "Sent b
 
 ## Board contract
 
-Use UTF-8 JSON. Keep the lists below, and keep IDs unique across all of them. Use short, stable IDs of letters, numbers, underscores or hyphens. Set `updated` to an ISO time with its offset on every change.
+Use UTF-8 JSON. Keep the lists below, and keep IDs unique across all of them. Use short, stable IDs of letters, numbers, underscores or hyphens. Set `updated` to an ISO time with its offset on every change, and `since` to the time an item joined its list. The page shows how long each item has waited and can sort by it.
 
 - `waiting` holds decisions the user can make now. Order by priority, then newest. Keep about twelve. Start the title with the concrete issue, and explain it for someone who has forgotten it. Put the best supported choice first in `options`.
 - `review` holds material to read or acknowledge. Never add a bare title. In a few short paragraphs, say what it is and where it came from, what was found or done, and where it stands. Anything they have to do, such as sign in, pay or choose, goes in `waiting`.
@@ -38,7 +38,8 @@ The Claude Code mod shows `waiting`, `review`, `working` and `handled`, with onl
 {
   "updated": "2027-01-08T09:00:00+00:00",
   "waiting": [{
-    "id": "venue", "priority": "high", "title": "The room hold ends today",
+    "id": "venue", "priority": "high", "since": "2027-01-08T08:40:00+00:00",
+    "title": "The room hold ends today",
     "note": "The smaller room fits all 14 guests. Should we keep it? I recommend keeping it to stay within budget.",
     "ask": "Which room should I put in the draft?",
     "pick": "Keep the smaller room. It seats everyone.",

@@ -54,6 +54,8 @@ Slack, email, Discord, meetings that just ended, or only what you paste in. You 
 
 Everything it cannot decide waits here, beside your chat. Pick an answer, press Enter, and it goes back to the chat.
 
+Your decisions are listed on the left, and the open one is on the right. `1` to `3` pick an answer, `4` writes your own, `N` goes to the next decision, and `?` shows every key.
+
 **In Codex**
 
 ![The board beside a Codex chat. A headline is picked, sent with Enter, and arrives in the chat](docs/board-codex.gif)
