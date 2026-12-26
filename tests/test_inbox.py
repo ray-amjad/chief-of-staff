@@ -86,7 +86,7 @@ class InboxTests(unittest.TestCase):
     def test_session_start_rules(self):
         rules = (self.folder / "AGENTS.md").read_text()
         self.assertIn("Only one chief of staff runs at a time", rules)
-        self.assertIn("turn them back on", rules)
+        self.assertIn("turn the check back on", rules)
 
 
 @unittest.skipIf(os.name == "nt" or os.environ.get("CODEX_SANDBOX_NETWORK_DISABLED"),
@@ -106,7 +106,7 @@ class LiveBoardTests(unittest.TestCase):
         codex.chmod(0o755)
         self.env = dict(os.environ, SENT=str(self.sent),
                         PATH=f"{codex.parent}{os.pathsep}{os.environ.get('PATH', '')}")
-        for name in ("CODEX_THREAD_ID", "CODEX_SANDBOX"):
+        for name in ("CODEX_THREAD_ID", "CODEX_SANDBOX", "CLAUDE_CODE_SESSION_ID"):
             self.env.pop(name, None)
         subprocess.run([sys.executable, SCRIPT, "init", self.folder], check=True)
         self.save(self.CARD)

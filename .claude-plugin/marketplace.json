@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "chief-of-staff",
+  "owner": {
+    "name": "Ray Amjad",
+    "url": "https://github.com/ray-amjad"
+  },
+  "metadata": {
+    "description": "The Claude Code mod that goes with the chief of staff board"
+  },
+  "plugins": [
+    {
+      "name": "board-inbox",
+      "source": "./mods/board-inbox",
+      "description": "Puts each answer from the chief of staff board page into the chat as your own message"
+    }
+  ]
+}
