@@ -35,8 +35,8 @@ nav button[aria-pressed=true]:is(.high,.medium,.low){color:var(--tone);border-co
 .thread{display:block;width:100%;padding:11px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left}
 .thread[aria-current=true]{background:var(--row);box-shadow:inset 3px 0 var(--mark)}.thread:focus-visible{outline:1px solid var(--mark);outline-offset:-2px}
 .thread b,.thread .excerpt{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.thread b{margin:2px 0;font-size:14px;font-weight:600}.thread .excerpt{color:var(--faint)}
-.tag{display:flex;gap:9px;color:var(--faint);font:11px/1.5 ui-monospace,monospace;white-space:nowrap}.when:empty{display:none}.tag .id{flex:1;overflow:hidden;text-overflow:ellipsis}
-main{padding:0 28px}article{max-width:810px;margin:0 auto;padding:26px 0 64px;overflow-wrap:anywhere}article .tag{font-size:12px}article .tag .id{flex:none;color:var(--link)}article .tag .when{margin-left:auto}
+.tag{display:flex;gap:9px;color:var(--faint);font:11px/1.5 ui-monospace,monospace;white-space:nowrap}.tag .id{flex:1;overflow:hidden;text-overflow:ellipsis}
+main{padding:0 28px}article{max-width:810px;margin:0 auto;padding:26px 0 64px;overflow-wrap:anywhere}article .tag{flex-wrap:wrap;font-size:12px}article .tag .id{flex:none;color:var(--link)}article .tag .when{margin-left:auto}
 h2{margin:8px 0 12px;font-size:21px;line-height:1.35;letter-spacing:-.02em}article p{max-width:76ch;margin:9px 0;color:var(--soft);line-height:1.55;white-space:pre-wrap}
 article .pick{padding-left:11px;border-left:2px solid var(--good);color:var(--good-text)}article .ask{margin:16px 0 0;color:var(--text);font-weight:600}
 .stage{margin-top:14px;color:var(--good);font-size:12px;font-weight:600}.stage+p{margin-top:3px}article .pending{color:var(--wait)}
@@ -190,8 +190,9 @@ function label(parent,item){
  const tag=add(parent,'span','','tag')
  add(tag,'span',item.id?'#'+item.id:views[view],'id')
  if(board.waiting.includes(item))add(tag,'span',priority(item).toUpperCase(),priority(item))
- const since=age(item.since),time=add(tag,since?'time':'span',since||when(item.due),'when')
- if(since)time.dateTime=item.since
+ if(item.due)add(tag,'span',(/^\d{4}-/.test(item.due)?'Due ':'')+when(item.due))
+ const since=age(item.since)
+ if(since)add(tag,'time',since,'when').dateTime=item.since
 }
 function drawRow(item){
  const row=button(threads,'',()=>{select(rows.findIndex(r=>r.row===row));read()},{cls:'thread'})
