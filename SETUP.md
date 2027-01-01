@@ -159,7 +159,7 @@ Write the times, the time zone and the cheaper model for reading in `profile.md`
 
 ### 7. Pick the model
 
-Offer a strong model for the main session, since it makes the judgment calls. In December 2026 that means Fable 5.2 in Claude Code or GPT-6.3 Astra in Codex. Check whether something newer is available to them, and mention cost.
+Offer a strong model for the main session, since it makes the judgment calls. In December 2026 that means Opus 5.6 in Claude Code or GPT-6.3 Astra in Codex. Check whether something newer is available to them, and mention cost.
 
 This session will get long. Let it compact by itself. In Claude Code, `/autocompact 400k` makes it compact at about 400,000 tokens, which costs less than filling a larger window.
 
